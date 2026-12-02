@@ -1,0 +1,61 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <div class="wrap page-head">
+    <h1>Book your stay</h1>
+    <p class="small">Same house and same calendar as our Airbnb and VRBO listings, without their service fees.</p>
+  </div>
+  <div class="wrap book-grid">
+    <form id="book-form" novalidate>
+      <div class="book-step">
+        <h2>Your dates</h2>
+        <div class="cal" data-cal data-months="2"></div>
+      </div>
+      <div class="book-step">
+        <h2>Who’s coming</h2>
+        <div data-guests></div>
+      </div>
+      <div class="book-step">
+        <h2>Your details</h2>
+        <div class="field-row">
+          <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="f-phone">Mobile phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+        </div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="f-msg">Anything we should know? <span class="small">(optional)</span></label><textarea id="f-msg" name="message" rows="3" placeholder="Arrival time, celebrating something, your dog’s name…"></textarea></div>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="check"><input type="checkbox" name="agree" required> <span>I agree to the <a href="/policies" target="_blank">house rules and cancellation policy</a>, and I understand the house is off-grid and the air conditioning runs on the generator.</span></label>
+      </div>
+    </form>
+
+    <aside class="summary card" id="quote-card" aria-label="Price summary">
+      <img class="summary-photo" src="<%= site.hero.image.sm %>" alt="">
+      <h2>Amongst the Aspens</h2>
+      <p class="small" style="margin:0">Off-grid tiny house, Saco, Maine</p>
+      <div id="quote" aria-live="polite">
+        <p class="small" style="margin-top:1rem">Pick your dates to see the total.</p>
+      </div>
+      <div id="book-error" class="alert alert-err" hidden></div>
+      <button type="submit" form="book-form" class="btn btn-block" id="book-btn" disabled>
+        <%= cfg.mode === 'instant' ? 'Continue to payment' : 'Send booking request' %>
+      </button>
+      <ul class="trust">
+        <% if (cfg.mode === 'instant') { %>
+          <li>Secure card payment through Stripe. We never see your card number.</li>
+          <li>Your dates are confirmed the moment you pay.</li>
+        <% } else { %>
+          <li>Nothing is charged yet. We confirm within a day and send a secure payment link.</li>
+        <% } %>
+        <li>Questions? Call or text <a href="tel:<%= s.contact_phone.replace(/\D/g, '') %>"><%= s.contact_phone %></a>.</li>
+      </ul>
+    </aside>
+  </div>
+</main>
+<div class="mobile-bar" id="mobile-bar" hidden>
+  <div><b data-mb-total></b><span class="small" data-mb-sub></span></div>
+  <a class="btn" href="#quote-card">Review and book</a>
+</div>
+<script>window.BOOK_INIT = <%- JSON.stringify(initial) %>; window.BOOK_MODE = <%- JSON.stringify(cfg.mode) %>;</script>
+<script src="/js/cal.js?v=1" defer></script>
+<script src="/js/book.js?v=1" defer></script>
+<%- include('partials/footer') %>

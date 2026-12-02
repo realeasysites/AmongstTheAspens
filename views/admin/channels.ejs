@@ -1,0 +1,64 @@
+<%- include('partials/top', { title: 'Channels' }) %>
+<%
+  const exportHelp = {
+    airbnb: 'Airbnb: Calendar → Availability → Connect calendars → Connect another calendar. Paste this link, name it “Website”.',
+    vrbo: 'VRBO: Calendar → Import/Export → Import calendar. Paste this link, name it “Website”.',
+    booking: 'Booking.com extranet: Rates & Availability → Sync calendars → Add calendar connection → Import. Paste this link.',
+  };
+  const importHelp = {
+    airbnb: 'Airbnb: Calendar → Availability → Connect calendars → Connect to another website. Copy the link Airbnb shows.',
+    vrbo: 'VRBO: Calendar → Import/Export → Export calendar. Copy the link.',
+    booking: 'Booking.com extranet: Rates & Availability → Sync calendars → Export calendar. Copy the link.',
+  };
+%>
+<header class="page-top">
+  <h1>Channels</h1>
+  <form method="post" action="/admin/channels/sync"><button class="btn btn-ghost">Sync now</button></form>
+</header>
+<p class="lede">Your website is the hub. It reads each channel’s calendar, and each channel reads one link from your website. Set up both directions for every channel you use.</p>
+
+<form method="post" action="/admin/channels" class="form">
+  <section class="panel">
+    <h2>Step 1: Bring their calendars in</h2>
+    <p class="muted">Paste each channel’s export link here. Bookings there will block dates on your website.</p>
+    <% feeds.forEach(function (f) { %>
+      <div class="feed">
+        <label for="url_<%= f.channel %>"><b><%= f.label %></b> calendar link</label>
+        <input id="url_<%= f.channel %>" name="url_<%= f.channel %>" value="<%= f.url %>" placeholder="https://…ics" spellcheck="false">
+        <p class="muted small"><%= importHelp[f.channel] %></p>
+        <% if (f.url) { %>
+          <p class="small"><% if (f.last_error) { %><span class="bad">Problem: <%= f.last_error %></span><% } else if (f.last_success) { %><span class="good">Synced <%= f.last_success %> UTC</span>, <%= f.event_count %> booked or blocked ranges<% } else { %><span class="muted">Not synced yet</span><% } %></p>
+        <% } %>
+      </div>
+    <% }) %>
+    <button class="btn">Save and sync</button>
+  </section>
+</form>
+
+<section class="panel">
+  <h2>Step 2: Send your calendar out</h2>
+  <p class="muted">Paste these into each channel. Each link has every booked night except that channel’s own, so nothing bounces back. Direct bookings, blocked dates and the closed season all show up.</p>
+  <% ['airbnb', 'vrbo', 'booking'].forEach(function (c) { %>
+    <div class="feed">
+      <label for="out_<%= c %>"><b>Link for <%= { airbnb: 'Airbnb', vrbo: 'VRBO', booking: 'Booking.com' }[c] %></b></label>
+      <div class="copy-row"><input id="out_<%= c %>" value="<%= links[c] %>" readonly><button type="button" class="btn btn-ghost" data-copy="out_<%= c %>">Copy</button></div>
+      <p class="muted small"><%= exportHelp[c] %></p>
+    </div>
+  <% }) %>
+</section>
+
+<section class="panel">
+  <h2>Your own calendar</h2>
+  <p class="muted">Subscribe to this in Google Calendar or on your phone to see every stay from every channel, with guest names and phone numbers for website bookings. Keep this link private.</p>
+  <div class="copy-row"><input id="out_all" value="<%= links.all %>" readonly><button type="button" class="btn btn-ghost" data-copy="out_all">Copy</button></div>
+  <p class="muted small">Google Calendar on a computer: Other calendars → + → From URL → paste. It refreshes every few hours.</p>
+</section>
+
+<section class="panel">
+  <h2>How fast is the sync?</h2>
+  <p>Your website reads Airbnb, VRBO and Booking.com every 10 minutes, and again right before any guest pays, so it won’t sell a night that just sold elsewhere. The channels read your website on their own schedule (Airbnb about every few hours), so there’s a small window where the same night could sell on two channels at once. If that ever happens, you’ll get an email and a warning on the Today page.</p>
+  <form method="post" action="/admin/channels/rotate" data-confirm="Make new export links? You’ll have to paste them into every channel again.">
+    <button class="linkish">Make new export links (if a link was shared by mistake)</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

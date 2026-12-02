@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><%= title %> | Aspens admin</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css?v=1">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/admin">Aspens admin</a>
+    <nav aria-label="Admin">
+      <a href="/admin" class="<%= nav === 'dashboard' ? 'on' : '' %>">Today</a>
+      <a href="/admin/calendar" class="<%= nav === 'calendar' ? 'on' : '' %>">Calendar</a>
+      <a href="/admin/bookings" class="<%= nav === 'bookings' || nav === 'booking' ? 'on' : '' %>">Bookings<% if (openRequests) { %> <span class="badge"><%= openRequests %></span><% } %></a>
+      <a href="/admin/rates" class="<%= nav === 'rates' ? 'on' : '' %>">Rates &amp; rules</a>
+      <a href="/admin/channels" class="<%= nav === 'channels' ? 'on' : '' %>">Channels<% if (syncProblems) { %> <span class="badge warn">!</span><% } %></a>
+      <a href="/admin/taxes" class="<%= nav === 'taxes' ? 'on' : '' %>">Lodging tax</a>
+      <a href="/admin/reviews" class="<%= nav === 'reviews' ? 'on' : '' %>">Reviews</a>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank">View website</a>
+      <form method="post" action="/admin/logout"><button class="linkish">Sign out</button></form>
+    </div>
+  </aside>
+  <main class="main">
+    <% if (flash) { %><div class="flash <%= flash.type %>" role="status"><%= flash.text %></div><% } %>

@@ -1,0 +1,30 @@
+<%- include('partials/top', { title: 'Reviews' }) %>
+<header class="page-top"><h1>Reviews on the website</h1></header>
+<p class="lede">Copy your favorite guest reviews from Airbnb or VRBO here. Use the guest’s first name and last initial.</p>
+<section class="panel">
+  <% if (!rows.length) { %><p class="muted">No reviews yet.</p><% } %>
+  <% rows.forEach(function (r) { %>
+    <div class="review-row <%= r.visible ? '' : 'hidden-review' %>">
+      <blockquote>“<%= r.body %>”</blockquote>
+      <p class="small muted"><%= r.name %><%= r.source ? `, ${r.source}` : '' %><%= r.stay_month ? `, ${r.stay_month}` : '' %><%= r.visible ? '' : ' (hidden)' %></p>
+      <div class="row">
+        <form method="post" action="/admin/reviews/<%= r.id %>/toggle"><button class="linkish"><%= r.visible ? 'Hide' : 'Show' %></button></form>
+        <form method="post" action="/admin/reviews/<%= r.id %>/delete" data-confirm="Delete this review?"><button class="linkish">Delete</button></form>
+      </div>
+    </div>
+  <% }) %>
+</section>
+<section class="panel">
+  <h2>Add a review</h2>
+  <form method="post" action="/admin/reviews" class="form">
+    <div class="row">
+      <label>Guest name <input name="name" placeholder="Jess M." required></label>
+      <label>Where <input name="source" placeholder="Airbnb"></label>
+      <label>When <input name="stay_month" placeholder="August 2026"></label>
+      <label>Order (lower shows first) <input name="sort" type="number" value="10"></label>
+    </div>
+    <label>Review <textarea name="body" rows="4" required></textarea></label>
+    <button class="btn">Add review</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

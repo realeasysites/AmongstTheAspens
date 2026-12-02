@@ -1,0 +1,102 @@
+<%- include('partials/top', { title: 'Today' }) %>
+<%
+  const srcName = { direct: 'Website', airbnb: 'Airbnb', vrbo: 'VRBO', booking: 'Booking.com', blocked: 'Blocked' };
+  const nightsLabel = (x) => `${diffDays(x.start, x.end)} night${diffDays(x.start, x.end) === 1 ? '' : 's'}`;
+%>
+<header class="page-top">
+  <h1><%= pretty(today, { weekday: 'long', month: 'long', day: 'numeric' }) %></h1>
+  <form method="post" action="/admin/channels/sync"><input type="hidden" name="return" value="/admin"><button class="btn btn-ghost">Sync calendars now</button></form>
+</header>
+
+<% if (!stripeOn || !mailOn) { %>
+  <div class="notice">
+    <b>Setup still needed:</b>
+    <% if (!stripeOn) { %> Stripe isn’t connected, so the website takes booking requests instead of payments.<% } %>
+    <% if (!mailOn) { %> Email isn’t set up, so you won’t get booking alerts yet.<% } %>
+    See the launch checklist in the README.
+  </div>
+<% } %>
+
+<% conflicts.forEach(function (b) { %>
+  <div class="notice danger"><b>Possible double booking:</b> <a href="/admin/bookings/<%= b.id %>"><%= b.name %>, <%= prettyRange(b.checkin, b.checkout) %></a>. <%= b.conflict %>.</div>
+<% }) %>
+<% failedBalances.forEach(function (b) { %>
+  <div class="notice danger"><b>Balance didn’t go through:</b> <a href="/admin/bookings/<%= b.id %>"><%= b.name %>, <%= prettyRange(b.checkin, b.checkout) %></a>. The guest was emailed a payment link.</div>
+<% }) %>
+<% feeds.filter(f => f.url && f.last_error).forEach(function (f) { %>
+  <div class="notice danger"><b><%= f.label %> calendar isn’t syncing:</b> <%= f.last_error %>. <a href="/admin/channels">Check the link</a>.</div>
+<% }) %>
+
+<% if (requests.length) { %>
+<section class="panel">
+  <h2>Requests waiting on you</h2>
+  <table class="tbl">
+    <% requests.forEach(function (b) { %>
+      <tr><td><a href="/admin/bookings/<%= b.id %>"><b><%= b.name %></b></a></td><td><%= prettyRange(b.checkin, b.checkout) %></td><td><%= b.adults + b.children %> guests<%= b.pets ? `, ${b.pets} dog${b.pets > 1 ? 's' : ''}` : '' %></td><td class="num"><%= money(b.total_cents) %></td></tr>
+    <% }) %>
+  </table>
+</section>
+<% } %>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Right now</h2>
+    <% if (current) { %>
+      <p class="big"><%= current.title %></p>
+      <p><span class="src src-<%= current.source %>"><%= srcName[current.source] || current.label %></span> Checks out <%= pretty(current.end) %> by <%= s.checkout_time %></p>
+    <% } else { %>
+      <p class="muted">The house is empty tonight.</p>
+    <% } %>
+    <h3>Coming up</h3>
+    <% if (!arrivals.length) { %><p class="muted">No arrivals booked in the next year.</p><% } %>
+    <ul class="stay-list">
+      <% arrivals.forEach(function (x) { %>
+        <li>
+          <span class="src src-<%= x.source %>"><%= srcName[x.source] || x.label %></span>
+          <span class="who"><%= x.id ? '' : '' %><% if (x.id) { %><a href="/admin/bookings/<%= x.id %>"><%= x.title %></a><% } else { %><%= x.title %><% } %></span>
+          <span class="when"><%= prettyRange(x.start, x.end) %>, <%= nightsLabel(x) %></span>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Turnovers, next 30 days</h2>
+    <% if (!turnovers.length) { %><p class="muted">No check-outs in the next 30 days.</p><% } %>
+    <ul class="stay-list">
+      <% turnovers.forEach(function (t) { %>
+        <li class="<%= t.sameDay ? 'tight' : '' %>">
+          <span class="when"><b><%= pretty(t.date, { weekday: 'short', month: 'short', day: 'numeric' }) %></b></span>
+          <span class="who"><%= t.out.title %> leaves by <%= s.checkout_time %></span>
+          <span class="when"><%= t.sameDay ? `Same-day arrival: ${t.sameDay.title} at ${s.checkin_time}` : 'No one arriving that day' %></span>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Calendar sync</h2>
+    <table class="tbl">
+      <% feeds.forEach(function (f) { %>
+        <tr>
+          <td><b><%= f.label %></b></td>
+          <td><% if (!f.url) { %><span class="muted">Not connected</span><% } else if (f.last_error) { %><span class="bad">Problem</span><% } else if (f.last_success) { %><span class="good">Synced</span> <span class="muted"><%= f.last_success %> UTC</span><% } else { %><span class="muted">Waiting for first sync</span><% } %></td>
+          <td class="num"><%= f.url ? `${f.event_count} dates` : '' %></td>
+        </tr>
+      <% }) %>
+    </table>
+    <p class="muted small">Your website checks these every 10 minutes, and again right before any guest pays.</p>
+  </section>
+  <section class="panel">
+    <h2><%= yr %> direct bookings</h2>
+    <p class="big"><%= stats.n %> stay<%= stats.n === 1 ? '' : 's' %>, <%= money(stats.total) %></p>
+    <p class="muted">Booked on your website, before Stripe’s card fees. Airbnb, VRBO and Booking.com payouts aren’t included.</p>
+    <h3>Recent activity</h3>
+    <ul class="activity">
+      <% activity.forEach(function (a) { %><li><span class="muted"><%= a.created_at.slice(5, 16) %></span> <%= a.code ? `${a.name || a.code}: ` : '' %><%= a.message %></li><% }) %>
+    </ul>
+  </section>
+</div>
+<%- include('partials/bottom') %>

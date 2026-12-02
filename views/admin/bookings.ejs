@@ -1,0 +1,48 @@
+<%- include('partials/top', { title: 'Bookings' }) %>
+<%
+  const tabs = [['upcoming', 'Upcoming'], ['requests', 'Requests'], ['past', 'Past'], ['closed', 'Cancelled & expired'], ['all', 'All website bookings']];
+  const statusLabel = { confirmed: 'Confirmed', hold: 'Paying now', request: 'Request', approved: 'Approved, awaiting payment', cancelled: 'Cancelled', declined: 'Declined', expired: 'Expired' };
+%>
+<header class="page-top"><h1>Bookings</h1></header>
+<nav class="tabs">
+  <% tabs.forEach(function ([k, v]) { %><a href="?filter=<%= k %>" class="<%= filter === k ? 'on' : '' %>"><%= v %><%= k === 'requests' && openRequests ? ` (${openRequests})` : '' %></a><% }) %>
+</nav>
+
+<section class="panel">
+  <h2>Website bookings</h2>
+  <% if (!rows.length) { %><p class="muted">Nothing here.</p><% } else { %>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Guest</th><th>Dates</th><th>Guests</th><th>Status</th><th class="num">Total</th><th class="num">Paid</th></tr></thead>
+    <tbody>
+    <% rows.forEach(function (b) { %>
+      <tr>
+        <td><a href="/admin/bookings/<%= b.id %>"><b><%= b.name %></b></a><br><span class="muted small"><%= b.code %></span></td>
+        <td><%= prettyRange(b.checkin, b.checkout) %><br><span class="muted small"><%= diffDays(b.checkin, b.checkout) %> nights</span></td>
+        <td><%= b.adults + b.children %><%= b.pets ? ` + ${b.pets} dog${b.pets > 1 ? 's' : ''}` : '' %></td>
+        <td><span class="pill pill-<%= b.status %>"><%= statusLabel[b.status] || b.status %></span><% if (b.conflict) { %> <span class="bad">⚠ check</span><% } %><% if (b.balance_status === 'failed') { %> <span class="bad">balance failed</span><% } %></td>
+        <td class="num"><%= money(b.total_cents) %></td>
+        <td class="num"><%= money(b.paid_cents) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+
+<% if (filter === 'upcoming') { %>
+<section class="panel">
+  <h2>From Airbnb, VRBO and Booking.com</h2>
+  <p class="muted">Read from each channel’s calendar. Guest details stay in that channel’s app.</p>
+  <% if (!channelStays.length) { %><p class="muted">No upcoming stays from other channels, or no channels connected yet.</p><% } else { %>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Channel</th><th>Dates</th><th>Calendar says</th></tr></thead>
+    <tbody>
+      <% channelStays.forEach(function (x) { %>
+        <tr><td><span class="src src-<%= x.source %>"><%= x.label %></span></td><td><%= prettyRange(x.start, x.end) %></td><td><%= x.title %><% if (x.description && /reservations\/details|reservation url/i.test(x.description)) { %><br><span class="muted small"><%= (x.description.match(/https?:\/\/\S+/) || [''])[0] %></span><% } %></td></tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<% } %>
+<%- include('partials/bottom') %>

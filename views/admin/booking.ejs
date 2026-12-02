@@ -1,0 +1,98 @@
+<%- include('partials/top', { title: b.name || b.code }) %>
+<% const statusLabel = { confirmed: 'Confirmed', hold: 'Paying now', request: 'Request', approved: 'Approved, awaiting payment', cancelled: 'Cancelled', declined: 'Declined', expired: 'Expired', block: 'Blocked dates' }; %>
+<header class="page-top">
+  <div>
+    <a class="muted small" href="/admin/bookings">‹ All bookings</a>
+    <h1><%= b.kind === 'block' ? 'Blocked dates' : b.name %></h1>
+    <p><span class="pill pill-<%= b.status %>"><%= statusLabel[b.status] || b.status %></span> <span class="muted"><%= b.code %>, booked <%= b.created_at.slice(0, 16) %> UTC</span></p>
+  </div>
+</header>
+
+<% if (b.conflict) { %>
+  <div class="notice danger"><b>Possible double booking.</b> <%= b.conflict %>. Check the other channel, then contact whichever guest booked last.
+    <form method="post" action="/admin/bookings/<%= b.id %>/clear-conflict" style="display:inline"><button class="linkish">Dismiss, I’ve sorted it</button></form>
+  </div>
+<% } %>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Stay</h2>
+    <dl class="kv">
+      <dt>Dates</dt><dd><%= prettyRange(b.checkin, b.checkout) %> (<%= diffDays(b.checkin, b.checkout) %> nights)</dd>
+      <% if (b.kind === 'stay') { %>
+      <dt>Guests</dt><dd><%= b.adults %> adults<%= b.children ? `, ${b.children} children` : '' %><%= b.pets ? `, ${b.pets} dog${b.pets > 1 ? 's' : ''}` : '' %></dd>
+      <dt>Phone</dt><dd><a href="tel:<%= b.phone %>"><%= b.phone %></a> · <a href="sms:<%= b.phone %>">Text</a></dd>
+      <dt>Email</dt><dd><a href="mailto:<%= b.email %>"><%= b.email %></a></dd>
+      <% if (b.message) { %><dt>Their message</dt><dd><%= b.message %></dd><% } %>
+      <% } %>
+    </dl>
+    <% if (guestLink) { %><p class="small muted">Guest’s booking page: <a href="<%= guestLink %>" target="_blank">open</a></p><% } %>
+
+    <h3>Your notes</h3>
+    <form method="post" action="/admin/bookings/<%= b.id %>/notes" class="form">
+      <textarea name="notes" rows="3" placeholder="Only you see these"><%= b.host_notes || '' %></textarea>
+      <button class="btn btn-ghost">Save notes</button>
+    </form>
+  </section>
+
+  <% if (b.kind === 'stay') { %>
+  <section class="panel">
+    <h2>Money</h2>
+    <dl class="kv">
+      <dt><%= q.nightCount %> nights</dt><dd><%= money(q.rent, { showCents: true }) %></dd>
+      <% if (q.discount) { %><dt>Discount</dt><dd>−<%= money(q.discount, { showCents: true }) %></dd><% } %>
+      <% if (q.cleaning) { %><dt>Cleaning</dt><dd><%= money(q.cleaning, { showCents: true }) %></dd><% } %>
+      <% if (q.petFee) { %><dt>Dog fee</dt><dd><%= money(q.petFee, { showCents: true }) %></dd><% } %>
+      <dt>Lodging tax</dt><dd><%= money(b.tax_cents, { showCents: true }) %></dd>
+      <dt><b>Total</b></dt><dd><b><%= money(b.total_cents, { showCents: true }) %></b></dd>
+      <dt>Paid</dt><dd><%= money(b.paid_cents, { showCents: true }) %></dd>
+      <% if (b.total_cents > b.paid_cents && b.status === 'confirmed') { %>
+        <dt>Balance</dt><dd><%= money(b.total_cents - b.paid_cents, { showCents: true }) %><%= b.balance_due_date ? `, auto-charge ${pretty(b.balance_due_date)}` : '' %><%= b.balance_status === 'failed' ? ' (FAILED, guest emailed a link)' : '' %></dd>
+      <% } %>
+    </dl>
+    <% if (pays.length) { %>
+      <h3>Payments</h3>
+      <table class="tbl small">
+        <% pays.forEach(function (p) { %><tr><td><%= p.created_at.slice(0, 10) %></td><td><%= p.kind %><%= p.note ? ` (${p.note})` : '' %></td><td class="num"><%= money(p.amount_cents, { showCents: true }) %></td></tr><% }) %>
+      </table>
+    <% } %>
+    <details class="more">
+      <summary>Record a cash, Venmo or check payment</summary>
+      <form method="post" action="/admin/bookings/<%= b.id %>/record-payment" class="form">
+        <div class="row"><label>Amount ($) <input name="amount" inputmode="decimal" required></label><label>Note <input name="note" placeholder="Venmo"></label></div>
+        <button class="btn btn-ghost">Record payment</button>
+      </form>
+    </details>
+  </section>
+  <% } %>
+</div>
+
+<section class="panel">
+  <h2>Actions</h2>
+  <div class="row">
+    <% if (b.status === 'request') { %>
+      <form method="post" action="/admin/bookings/<%= b.id %>/approve"><button class="btn">Approve and send payment link</button></form>
+      <form method="post" action="/admin/bookings/<%= b.id %>/decline" class="row" data-confirm="Decline this request? The guest will be emailed.">
+        <input name="reason" placeholder="Optional note to the guest">
+        <button class="btn btn-ghost">Decline</button>
+      </form>
+    <% } %>
+    <% if (['confirmed', 'approved', 'hold'].includes(b.status)) { %>
+      <form method="post" action="/admin/bookings/<%= b.id %>/cancel" data-confirm="Cancel this booking and reopen the dates? Refunds are done in your Stripe dashboard.">
+        <label class="inline"><input type="checkbox" name="notify" checked> Email the guest</label>
+        <button class="btn btn-danger">Cancel booking</button>
+      </form>
+    <% } %>
+    <% if (b.kind === 'block' && b.status === 'block') { %>
+      <form method="post" action="/admin/blocks/<%= b.id %>/delete" data-confirm="Remove this block?"><input type="hidden" name="return" value="/admin/calendar"><button class="btn btn-ghost">Remove block</button></form>
+    <% } %>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>History</h2>
+  <ul class="activity">
+    <% acts.forEach(function (a) { %><li><span class="muted"><%= a.created_at.slice(0, 16) %></span> <%= a.message %></li><% }) %>
+  </ul>
+</section>
+<%- include('partials/bottom') %>

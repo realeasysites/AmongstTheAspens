@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title ? `${title} | Amongst the Aspens` : 'Amongst the Aspens | Off-grid tiny house in Saco, Maine' %></title>
+<meta name="description" content="<%= locals.metaDescription || site.description %>">
+<% if (locals.noindex) { %><meta name="robots" content="noindex"><% } else { %><link rel="canonical" href="<%= siteUrl %><%= locals.path || '' %>"><% } %>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Amongst the Aspens">
+<meta property="og:title" content="<%= title || 'Amongst the Aspens: off-grid tiny house in Saco, Maine' %>">
+<meta property="og:description" content="<%= site.description %>">
+<meta property="og:image" content="<%= siteUrl %>/img/og-image.jpg">
+<meta property="og:url" content="<%= siteUrl %><%= locals.path || '' %>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#eef0ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v=1">
+<script src="/js/site.js?v=1" defer></script>
+<% if (locals.preload) { %><link rel="preload" as="image" href="<%= preload %>" fetchpriority="high"><% } %>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>

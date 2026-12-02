@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <div class="wrap page-head"><h1>Policies &amp; house rules</h1></div>
+  <div class="wrap prose">
+    <h2>House rules</h2>
+    <ul><% site.houseRules.forEach(function (r) { %><li><%= r %></li><% }) %></ul>
+
+    <h2>Payments</h2>
+    <p><% if (s.deposit_pct < 100) { %><%= s.deposit_pct %>% of the total is due when you book. We charge the rest to the same card <%= s.balance_days_before %> days before check-in. If you book within <%= s.balance_days_before %> days of arrival, you pay in full when you book.<% } else { %>The full amount is due when you book.<% } %> Every price includes Maine’s <%= +(s.tax_rate * 100).toFixed(2) %>% lodging tax. Card payments are processed securely by Stripe.</p>
+
+    <h2>Cancellations</h2>
+    <p><%= s.cancellation_policy %></p>
+
+    <h2>Dogs</h2>
+    <p>Up to <%= s.max_pets %> dogs are welcome for <%= money(s.pet_fee_cents) %> per dog per stay. Please pick up after them outside. Service animals are always welcome at no charge.</p>
+
+    <h2>Off-grid living</h2>
+    <% site.offgrid.points.forEach(function (p) { %><p><b><%= p.q %>.</b> <%= p.a %></p><% }) %>
+
+    <h2>Cameras</h2>
+    <p>Exterior security cameras cover the parking area and the outside of the house. There are no cameras inside.</p>
+
+    <h2>Questions</h2>
+    <p>Call or text <a href="tel:<%= s.contact_phone.replace(/\D/g, '') %>"><%= s.contact_phone %></a>.</p>
+  </div>
+</main>
+<%- include('partials/footer') %>

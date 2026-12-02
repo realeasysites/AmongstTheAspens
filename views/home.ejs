@@ -1,0 +1,273 @@
+<%- include('partials/head', { preload: site.hero.image.src }) %>
+<%- include('partials/header') %>
+<%
+  // String-light swags for the "After dark" section: three catenary-ish arcs with bulbs.
+  const W = 1440, sagY = 92, topY = 14, swags = 3, perSwag = 9;
+  let wirePath = '', bulbs = [];
+  for (let i = 0; i < swags; i++) {
+    const x0 = (W / swags) * i, x1 = (W / swags) * (i + 1), cx = (x0 + x1) / 2;
+    const y0 = topY + (i % 2 ? 10 : 0), y1 = topY + ((i + 1) % 2 ? 10 : 0);
+    wirePath += `M${x0},${y0} Q${cx},${sagY * 2 - topY} ${x1},${y1} `;
+    for (let k = 1; k < perSwag; k++) {
+      const t = k / perSwag;
+      const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+      const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (sagY * 2 - topY) + t * t * y1;
+      bulbs.push([x.toFixed(1), y.toFixed(1)]);
+    }
+  }
+  const pageReviews = reviews;
+  const fiveGallery = site.gallery.slice(0, 5);
+%>
+<script type="application/ld+json">
+<%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LodgingBusiness',
+  name: 'Amongst the Aspens',
+  description: site.description,
+  url: siteUrl,
+  image: siteUrl + '/img/og-image.jpg',
+  telephone: s.contact_phone,
+  priceRange: '$$',
+  petsAllowed: true,
+  checkinTime: '15:00', checkoutTime: '10:00',
+  address: { '@type': 'PostalAddress', addressLocality: 'Saco', addressRegion: 'ME', postalCode: '04072', addressCountry: 'US' },
+  sameAs: [site.social.instagram, site.social.facebook, site.social.airbnb, site.social.vrbo],
+}).replace(/</g, '\\u003c') %>
+</script>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title" style="padding:0">
+    <div class="hero-img">
+      <img src="<%= site.hero.image.src %>" srcset="<%= site.hero.image.sm %> 700w, <%= site.hero.image.src %> 1600w" sizes="100vw" alt="<%= site.hero.image.alt %>" fetchpriority="high">
+    </div>
+    <div class="wrap hero-copy">
+      <h1 id="hero-title"><%= site.hero.headline %></h1>
+      <p class="hero-sub"><%= site.hero.sub %></p>
+    </div>
+  </section>
+
+  <div class="wrap search-bar">
+    <form class="search" id="quick-search" action="/book" method="get" aria-label="Check availability">
+      <button type="button" class="search-field" data-open="dates" aria-haspopup="dialog">
+        <span class="k">Check-in</span><span class="v placeholder" data-out="checkin">Add date</span>
+      </button>
+      <button type="button" class="search-field" data-open="dates" aria-haspopup="dialog">
+        <span class="k">Check-out</span><span class="v placeholder" data-out="checkout">Add date</span>
+      </button>
+      <button type="button" class="search-field guests-field" data-open="guests" aria-haspopup="dialog">
+        <span class="k">Guests</span><span class="v" data-out="guests">2 guests</span>
+      </button>
+      <input type="hidden" name="checkin"><input type="hidden" name="checkout">
+      <input type="hidden" name="adults" value="2"><input type="hidden" name="children" value="0"><input type="hidden" name="pets" value="0">
+      <button class="btn" type="submit">Check availability</button>
+
+      <div class="popover" id="pop-dates" role="dialog" aria-label="Choose your dates" hidden>
+        <div class="cal" data-cal data-months="2"></div>
+        <div class="popover-foot">
+          <button type="button" class="link-btn" data-clear>Clear dates</button>
+          <button type="button" class="btn" data-close>Done</button>
+        </div>
+      </div>
+      <div class="popover popover-guests" id="pop-guests" role="dialog" aria-label="Choose guests" hidden>
+        <div data-guests></div>
+        <div class="popover-foot"><span class="small">Sleeps <%= s.max_guests %></span><button type="button" class="btn" data-close>Done</button></div>
+      </div>
+    </form>
+    <p class="search-note">Book here and skip the Airbnb and VRBO service fees.</p>
+  </div>
+
+  <section id="the-house" aria-labelledby="house-title">
+    <div class="wrap intro">
+      <div class="intro-text">
+        <h2 id="house-title" class="visually-hidden">The house</h2>
+        <% site.intro.forEach(function (p) { %><p><%= p %></p><% }) %>
+        <ul class="perks">
+          <% site.directPerks.forEach(function (p) { %><li><%= p %></li><% }) %>
+        </ul>
+      </div>
+      <dl class="facts">
+        <% site.facts.forEach(function (f) { %><dt><%= f[0] %></dt><dd><%= f[1] %></dd><% }) %>
+      </dl>
+    </div>
+  </section>
+
+  <section id="photos" aria-label="Photos" style="padding-top:0">
+    <div class="wrap">
+      <div class="mosaic">
+        <% fiveGallery.forEach(function (g, i) { %>
+          <button type="button" data-lightbox="<%= i %>" aria-label="Open photo: <%= g.alt %>">
+            <img src="<%= i === 0 ? g.src : g.sm %>" alt="<%= g.alt %>" loading="lazy" decoding="async">
+            <% if (i === 4) { %><span class="more">See all <%= site.gallery.length %> photos</span><% } %>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sleep-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="sleep-title">Room for five</h2>
+        <p>Two lofts and a fold-out couch. Linens and towels are ready when you arrive.</p>
+      </div>
+      <div class="sleep">
+        <% site.sleeping.forEach(function (x) { %>
+          <figure>
+            <img src="<%= x.image.sm %>" alt="<%= x.image.alt %>" loading="lazy" decoding="async">
+            <figcaption><h3><%= x.title %></h3><p><%= x.body %></p></figcaption>
+          </figure>
+        <% }) %>
+      </div>
+      <div class="amen">
+        <% site.amenities.forEach(function (g) { %>
+          <div>
+            <h3><%= g.group %></h3>
+            <ul><% g.items.forEach(function (it) { %><li><%= it %></li><% }) %></ul>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="offgrid" id="off-grid" aria-labelledby="offgrid-title">
+    <div class="wrap offgrid-grid">
+      <img src="<%= site.offgrid.image.sm %>" alt="<%= site.offgrid.image.alt %>" loading="lazy" decoding="async">
+      <div>
+        <h2 id="offgrid-title"><%= site.offgrid.heading %></h2>
+        <p><%= site.offgrid.lead %></p>
+        <dl class="qa">
+          <% site.offgrid.points.forEach(function (p) { %><div><dt><%= p.q %></dt><dd><%= p.a %></dd></div><% }) %>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="night" aria-labelledby="night-title">
+    <svg class="lights" viewBox="0 0 <%= W %> 128" aria-hidden="true" focusable="false">
+      <path class="wire" d="<%= wirePath %>"/>
+      <% bulbs.forEach(function (b) { %><circle class="glow" cx="<%= b[0] %>" cy="<%= +b[1] + 10 %>" r="12"/><% }) %>
+      <% bulbs.forEach(function (b) { %><line x1="<%= b[0] %>" y1="<%= b[1] %>" x2="<%= b[0] %>" y2="<%= +b[1] + 5 %>" stroke="#4c5446" stroke-width="1.6"/><ellipse class="bulb" cx="<%= b[0] %>" cy="<%= +b[1] + 10 %>" rx="4" ry="5.5"/><% }) %>
+    </svg>
+    <div class="wrap night-grid">
+      <div>
+        <h2 id="night-title"><%= site.night.heading %></h2>
+        <p><%= site.night.body %></p>
+      </div>
+      <div class="night-photos">
+        <img src="<%= site.night.image.sm %>" alt="<%= site.night.image.alt %>" loading="lazy" decoding="async">
+        <img src="<%= site.night.image2.sm %>" alt="<%= site.night.image2.alt %>" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+
+  <section id="rates" aria-labelledby="rates-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="rates-title">Dates and rates</h2>
+        <p>Pick your nights to see the full price, taxes included. Open <%= pretty('2027-' + s.season_open, { month: 'long', day: 'numeric' }) %> through <%= pretty('2027-' + s.season_close, { month: 'long', day: 'numeric' }) %>.</p>
+      </div>
+      <div class="avail-grid">
+        <div class="card">
+          <div class="cal" data-cal data-months="2" data-goto-book></div>
+        </div>
+        <div class="card">
+          <h3>Nightly rates</h3>
+          <dl class="rate-list">
+            <div><dt>Sunday – Thursday nights</dt><dd>from <%= money(s.base_weekday_cents) %></dd></div>
+            <div><dt>Friday and Saturday nights</dt><dd>from <%= money(s.base_weekend_cents) %></dd></div>
+            <% rateRules.forEach(function (r) { %>
+              <div><dt><%= r.name %> (<%= prettyRange(r.start_date, r.end_date) %>)</dt><dd><%= money(r.weekday_cents) %> / <%= money(r.weekend_cents) %></dd></div>
+            <% }) %>
+            <% if (s.cleaning_fee_cents) { %><div><dt>Cleaning fee, per stay</dt><dd><%= money(s.cleaning_fee_cents) %></dd></div><% } %>
+            <div><dt>Dogs, per dog per stay</dt><dd><%= money(s.pet_fee_cents) %></dd></div>
+            <div><dt>Maine lodging tax</dt><dd><%= +(s.tax_rate * 100).toFixed(2) %>%</dd></div>
+          </dl>
+          <p class="small" style="margin-top:1rem"><%= s.min_nights %>-night minimum. <%= s.deposit_pct < 100 ? `${s.deposit_pct}% due when you book, the rest charged ${s.balance_days_before} days before arrival.` : 'Paid in full when you book.' %> <a href="/policies">Policies</a></p>
+          <a class="btn btn-block" href="/book" style="margin-top:.5rem">Book your stay</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" aria-labelledby="reviews-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head"><h2 id="reviews-title">What guests say</h2></div>
+      <div class="ratings">
+        <% site.ratings.forEach(function (r) { %>
+          <a class="rating" href="<%= r.url %>" rel="noopener">
+            <span class="score"><%= r.score %></span>
+            <span class="meta"><b><%= r.source %>, out of <%= r.of %></b><span><%= r.note %>. Read the reviews</span></span>
+          </a>
+        <% }) %>
+      </div>
+      <% if (pageReviews.length) { %>
+      <div class="quotes">
+        <% pageReviews.forEach(function (r) { %>
+          <blockquote><p>“<%= r.body %>”</p><cite><%= r.name %><%= r.source ? `, ${r.source}` : '' %><%= r.stay_month ? `, ${r.stay_month}` : '' %></cite></blockquote>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section id="area" aria-labelledby="area-title" style="padding-top:0">
+    <div class="wrap area-grid">
+      <div>
+        <h2 id="area-title"><%= site.area.heading %></h2>
+        <p><%= site.area.lead %></p>
+        <ul class="places">
+          <% site.area.places.forEach(function (p) { %><li><span><%= p[0] %></span><span class="t"><%= p[1] %></span></li><% }) %>
+        </ul>
+        <p class="small" style="margin-top:.8rem">Drive times from the house.</p>
+      </div>
+      <div class="area-photos">
+        <% site.area.images.forEach(function (im) { %><img src="<%= im.sm %>" alt="<%= im.alt %>" loading="lazy" decoding="async"><% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="hosts" aria-labelledby="hosts-title">
+    <div class="wrap">
+      <div>
+        <h2 id="hosts-title"><%= site.hostsNote.heading %></h2>
+        <ul class="badges"><% site.hostsNote.badges.forEach(function (b) { %><li><%= b %></li><% }) %></ul>
+      </div>
+      <div>
+        <p><%= site.hostsNote.body %></p>
+        <p><a href="tel:<%= s.contact_phone.replace(/\D/g, '') %>">Call or text <%= s.contact_phone %></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="faq-title">Good to know</h2></div>
+      <div class="faq">
+        <% site.faq.forEach(function (f) { %>
+          <details><summary><%= f[0] %></summary><p><%= f[1] === '{{cancellation_policy}}' ? s.cancellation_policy : f[1] %></p></details>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="closer" style="padding-top:0">
+    <div class="wrap">
+      <h2>Your spot in the trees is open.</h2>
+      <a class="btn" href="/book">See open dates</a>
+    </div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo gallery" hidden>
+  <div class="lb-top"><span id="lb-count"></span><button class="lb-btn" type="button" data-lb-close aria-label="Close gallery">✕</button></div>
+  <div class="lb-stage">
+    <button class="lb-btn lb-prev" type="button" data-lb-prev aria-label="Previous photo">‹</button>
+    <img id="lb-img" alt="">
+    <button class="lb-btn lb-next" type="button" data-lb-next aria-label="Next photo">›</button>
+  </div>
+  <p class="lb-cap" id="lb-cap"></p>
+</div>
+<script>window.GALLERY = <%- JSON.stringify(site.gallery.map(g => ({ src: g.src, alt: g.alt }))) %>;</script>
+<script src="/js/cal.js?v=1" defer></script>
+<script src="/js/home.js?v=1" defer></script>
+<%- include('partials/footer') %>

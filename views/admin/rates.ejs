@@ -1,0 +1,93 @@
+<%- include('partials/top', { title: 'Rates & rules' }) %>
+<% const d = (c) => (c / 100).toFixed(c % 100 ? 2 : 0); %>
+<header class="page-top"><h1>Rates &amp; rules</h1></header>
+
+<form method="post" action="/admin/rates" class="form">
+  <section class="panel">
+    <h2>How guests book</h2>
+    <label class="choice"><input type="radio" name="booking_mode" value="instant" <%= s.booking_mode === 'instant' ? 'checked' : '' %>> <span><b>Instant book.</b> Guests pay with a card and the dates are theirs right away.</span></label>
+    <label class="choice"><input type="radio" name="booking_mode" value="request" <%= s.booking_mode === 'request' ? 'checked' : '' %>> <span><b>Request to book.</b> Guests send a request; you approve it here and they get a payment link.</span></label>
+    <% if (!stripeOn) { %><p class="notice">Stripe isn’t connected yet, so the website uses request to book no matter what’s picked here.</p><% } %>
+  </section>
+
+  <section class="panel">
+    <h2>Prices</h2>
+    <div class="row">
+      <label>Sun–Thu nights ($) <input name="base_weekday" inputmode="decimal" value="<%= d(s.base_weekday_cents) %>"></label>
+      <label>Fri &amp; Sat nights ($) <input name="base_weekend" inputmode="decimal" value="<%= d(s.base_weekend_cents) %>"></label>
+      <label>Cleaning fee per stay ($) <input name="cleaning_fee" inputmode="decimal" value="<%= d(s.cleaning_fee_cents) %>"></label>
+      <label>Pet fee per dog ($) <input name="pet_fee" inputmode="decimal" value="<%= d(s.pet_fee_cents) %>"></label>
+      <label>Weekly discount, 7+ nights (%) <input name="weekly_discount_pct" type="number" min="0" max="50" value="<%= s.weekly_discount_pct %>"></label>
+      <label>Lodging tax (%) <input name="tax_pct" inputmode="decimal" value="<%= +(s.tax_rate * 100).toFixed(3) %>"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Stay rules</h2>
+    <div class="row">
+      <label>Minimum nights <input name="min_nights" type="number" min="1" max="30" value="<%= s.min_nights %>"></label>
+      <label>Maximum nights <input name="max_nights" type="number" min="1" max="90" value="<%= s.max_nights %>"></label>
+      <label>Max guests <input name="max_guests" type="number" min="1" max="12" value="<%= s.max_guests %>"></label>
+      <label>Max dogs <input name="max_pets" type="number" min="0" max="5" value="<%= s.max_pets %>"></label>
+      <label>Days’ notice before check-in <input name="min_lead_days" type="number" min="0" max="30" value="<%= s.min_lead_days %>"></label>
+      <label>Book how far ahead (days) <input name="booking_window_days" type="number" min="30" max="730" value="<%= s.booking_window_days %>"></label>
+      <label>Check-in time <input name="checkin_time" value="<%= s.checkin_time %>"></label>
+      <label>Check-out time <input name="checkout_time" value="<%= s.checkout_time %>"></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Payments</h2>
+    <div class="row">
+      <label>Deposit when booking (%) <input name="deposit_pct" type="number" min="0" max="100" value="<%= s.deposit_pct %>"></label>
+      <label>Charge the balance this many days before arrival <input name="balance_days_before" type="number" min="0" max="60" value="<%= s.balance_days_before %>"></label>
+    </div>
+    <p class="muted small">Set the deposit to 100 to take full payment up front.</p>
+    <label>Cancellation policy (shown to guests) <textarea name="cancellation_policy" rows="3"><%= s.cancellation_policy %></textarea></label>
+  </section>
+
+  <section class="panel">
+    <h2>Season</h2>
+    <label class="choice"><input type="checkbox" name="season_enabled" <%= s.season_enabled ? 'checked' : '' %>> <span>Close for the winter</span></label>
+    <div class="row">
+      <label>First open night (MM-DD) <input name="season_open" pattern="\d{2}-\d{2}" value="<%= s.season_open %>"></label>
+      <label>Last open night (MM-DD) <input name="season_close" pattern="\d{2}-\d{2}" value="<%= s.season_close %>"></label>
+    </div>
+    <label class="choice"><input type="checkbox" name="export_closed_season" <%= s.export_closed_season ? 'checked' : '' %>> <span>Also close the off-season on Airbnb, VRBO and Booking.com</span></label>
+  </section>
+
+  <section class="panel">
+    <h2>Guest messages</h2>
+    <label>Phone shown on the site <input name="contact_phone" value="<%= s.contact_phone %>"></label>
+    <label>Arrival note in the confirmation email <textarea name="arrival_instructions" rows="3"><%= s.arrival_instructions %></textarea></label>
+    <p class="muted small">Keep the door code out of this if you change it often. You can text it before arrival.</p>
+  </section>
+
+  <div class="sticky-save"><button class="btn">Save changes</button></div>
+</form>
+
+<section class="panel">
+  <h2>Seasonal rates</h2>
+  <p class="muted">Override the nightly price for holidays, peak summer or slow weeks. The newest rate wins where two overlap.</p>
+  <% if (rules.length) { %>
+  <table class="tbl">
+    <thead><tr><th>Name</th><th>Nights</th><th class="num">Sun–Thu</th><th class="num">Fri &amp; Sat</th><th class="num">Min nights</th><th></th></tr></thead>
+    <% rules.forEach(function (r) { %>
+      <tr><td><%= r.name %></td><td><%= prettyRange(r.start_date, r.end_date) %></td><td class="num"><%= money(r.weekday_cents) %></td><td class="num"><%= money(r.weekend_cents) %></td><td class="num"><%= r.min_nights || '–' %></td>
+      <td><form method="post" action="/admin/rates/rules/<%= r.id %>/delete" data-confirm="Remove this seasonal rate?"><button class="linkish">Remove</button></form></td></tr>
+    <% }) %>
+  </table>
+  <% } %>
+  <form method="post" action="/admin/rates/rules" class="form">
+    <div class="row">
+      <label>Name <input name="name" placeholder="Peak summer" required></label>
+      <label>First night <input type="date" name="start_date" required></label>
+      <label>Last night <input type="date" name="end_date" required></label>
+      <label>Sun–Thu ($) <input name="weekday" inputmode="decimal" required></label>
+      <label>Fri &amp; Sat ($) <input name="weekend" inputmode="decimal" required></label>
+      <label>Min nights (optional) <input name="min_nights" type="number" min="1" max="30"></label>
+    </div>
+    <button class="btn btn-ghost">Add seasonal rate</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

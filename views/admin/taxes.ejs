@@ -1,0 +1,31 @@
+<%- include('partials/top', { title: 'Lodging tax' }) %>
+<% const t = rows.reduce((a, r) => ({ n: a.n + r.n, taxable: a.taxable + r.taxable, tax: a.tax + r.tax, total: a.total + r.total }), { n: 0, taxable: 0, tax: 0, total: 0 }); %>
+<header class="page-top">
+  <h1>Lodging tax, <%= year %></h1>
+  <div class="row">
+    <a class="btn btn-ghost" href="?year=<%= +year - 1 %>">‹ <%= +year - 1 %></a>
+    <a class="btn btn-ghost" href="?year=<%= +year + 1 %>"><%= +year + 1 %> ›</a>
+    <a class="btn" href="/admin/taxes.csv?year=<%= year %>">Download CSV</a>
+  </div>
+</header>
+<p class="lede">Confirmed website bookings only, grouped by check-in month. Airbnb, VRBO and Booking.com collect and send Maine’s lodging tax for their own bookings, so they aren’t included here. Check with your accountant on which month each stay should be reported in.</p>
+<section class="panel">
+  <table class="tbl">
+    <thead><tr><th>Month</th><th class="num">Stays</th><th class="num">Rent + fees (taxable)</th><th class="num">Lodging tax collected</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <% rows.forEach(function (r) { %><tr><td><%= pretty(r.month + '-01', { month: 'long' }) %></td><td class="num"><%= r.n %></td><td class="num"><%= money(r.taxable, { showCents: true }) %></td><td class="num"><%= money(r.tax, { showCents: true }) %></td><td class="num"><%= money(r.total, { showCents: true }) %></td></tr><% }) %>
+      <% if (!rows.length) { %><tr><td colspan="5" class="muted">No website bookings with check-in in <%= year %> yet.</td></tr><% } %>
+    </tbody>
+    <tfoot><tr><th>Year</th><th class="num"><%= t.n %></th><th class="num"><%= money(t.taxable, { showCents: true }) %></th><th class="num"><%= money(t.tax, { showCents: true }) %></th><th class="num"><%= money(t.total, { showCents: true }) %></th></tr></tfoot>
+  </table>
+</section>
+<% if (stays.length) { %>
+<section class="panel">
+  <h2>Stays</h2>
+  <table class="tbl small">
+    <thead><tr><th>Guest</th><th>Dates</th><th class="num">Tax</th><th class="num">Total</th></tr></thead>
+    <% stays.forEach(function (b) { %><tr><td><a href="/admin/bookings/<%= b.id %>"><%= b.name %></a></td><td><%= prettyRange(b.checkin, b.checkout) %></td><td class="num"><%= money(b.tax_cents, { showCents: true }) %></td><td class="num"><%= money(b.total_cents, { showCents: true }) %></td></tr><% }) %>
+  </table>
+</section>
+<% } %>
+<%- include('partials/bottom') %>

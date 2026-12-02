@@ -1,0 +1,56 @@
+<%- include('partials/head', { noindex: true }) %>
+<%- include('partials/header') %>
+<%
+  const statusText = {
+    confirmed: ['You’re booked', '', `We’ve emailed your confirmation to ${b.email}.`],
+    hold: ['Finishing your payment', 'wait', 'Your dates are held for a few minutes while you pay. If you closed the payment page, use the button below.'],
+    request: ['Request sent', 'wait', 'We’ll look it over and reply by email within a day. Nothing has been charged.'],
+    approved: ['Approved: pay to confirm', 'wait', 'Good news, we can host you. Pay below to lock in your dates.'],
+    declined: ['We can’t host these dates', 'bad', 'Nothing was charged. You’re welcome to pick other dates.'],
+    expired: ['These dates were released', 'bad', 'The payment wasn’t finished in time, so nothing was charged and the dates opened back up.'],
+    cancelled: ['Booking cancelled', 'bad', 'This booking has been cancelled.'],
+  }[b.status] || ['Your booking', '', ''];
+  const canPay = payOn && dueNow > 0 && (b.status === 'approved' || b.status === 'hold' || (b.status === 'confirmed' && b.balance_status === 'failed'));
+%>
+<main id="main">
+  <div class="wrap status-hero">
+    <span class="status-pill <%= statusText[1] %>"><%= statusText[0] %></span>
+    <h1><%= prettyRange(b.checkin, b.checkout) %></h1>
+    <p><%= statusText[2] %></p>
+    <% if (cancelled && b.status === 'hold') { %><div class="alert alert-info">Payment wasn’t finished. Your dates are still held for a few minutes.</div><% } %>
+    <% if (b.conflict && b.status === 'confirmed') { %><div class="alert alert-info">We’re double-checking the calendar for your dates and will be in touch shortly.</div><% } %>
+  </div>
+  <div class="wrap book-grid">
+    <div class="card">
+      <dl class="lines">
+        <div><dt>Confirmation code</dt><dd><b><%= b.code %></b></dd></div>
+        <div><dt>Check-in</dt><dd><%= pretty(b.checkin) %>, after <%= s.checkin_time %></dd></div>
+        <div><dt>Check-out</dt><dd><%= pretty(b.checkout) %>, by <%= s.checkout_time %></dd></div>
+        <div><dt>Guests</dt><dd><%= b.adults %> adult<%= b.adults === 1 ? '' : 's' %><%= b.children ? `, ${b.children} child${b.children === 1 ? '' : 'ren'}` : '' %><%= b.pets ? `, ${b.pets} dog${b.pets === 1 ? '' : 's'}` : '' %></dd></div>
+        <div><dt>Name</dt><dd><%= b.name %></dd></div>
+      </dl>
+      <% if (b.status === 'confirmed') { %><p><%= s.arrival_instructions %></p><% } %>
+      <p class="small">Questions or changes? Call or text <a href="tel:<%= s.contact_phone.replace(/\D/g, '') %>"><%= s.contact_phone %></a>.</p>
+    </div>
+    <aside class="card summary">
+      <h2>Payment</h2>
+      <dl class="lines">
+        <div><dt><%= q.nightCount %> nights</dt><dd><%= money(q.rent - (q.discount || 0), { showCents: true }) %></dd></div>
+        <% if (q.cleaning) { %><div><dt>Cleaning fee</dt><dd><%= money(q.cleaning, { showCents: true }) %></dd></div><% } %>
+        <% if (q.petFee) { %><div><dt>Dog fee</dt><dd><%= money(q.petFee, { showCents: true }) %></dd></div><% } %>
+        <div><dt>Maine lodging tax</dt><dd><%= money(b.tax_cents, { showCents: true }) %></dd></div>
+        <div class="total"><dt>Total</dt><dd><%= money(b.total_cents, { showCents: true }) %></dd></div>
+        <div><dt>Paid</dt><dd><%= money(b.paid_cents, { showCents: true }) %></dd></div>
+        <% if (b.status === 'confirmed' && b.total_cents > b.paid_cents) { %>
+          <div><dt>Balance</dt><dd><%= money(b.total_cents - b.paid_cents, { showCents: true }) %></dd></div>
+        <% } %>
+      </dl>
+      <% if (b.status === 'confirmed' && b.total_cents > b.paid_cents && b.balance_due_date && b.balance_status !== 'failed') { %>
+        <div class="schedule"><p>The balance is charged automatically to the same card on <%= pretty(b.balance_due_date) %>.</p></div>
+      <% } %>
+      <% if (canPay) { %><a class="btn btn-block" href="/pay/<%= b.code %>?t=<%= b.token %>">Pay <%= money(dueNow, { showCents: true }) %></a><% } %>
+      <% if (['declined','expired','cancelled'].includes(b.status)) { %><a class="btn btn-block" href="/book">Pick new dates</a><% } %>
+    </aside>
+  </div>
+</main>
+<%- include('partials/footer') %>

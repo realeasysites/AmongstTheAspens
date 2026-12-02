@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Sign in | Aspens admin</title><link rel="icon" href="/favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/admin.css?v=1"></head>
+<body class="login-page"><main class="login card">
+<h1>Aspens admin</h1>
+<% if (!ready) { %>
+  <p>The admin is locked until <code>ADMIN_PASSWORD</code> (8+ characters) and <code>SESSION_SECRET</code> are set in Render’s environment settings.</p>
+<% } else { %>
+  <% if (error) { %><div class="flash err"><%= error %></div><% } %>
+  <form method="post" action="/admin/login">
+    <label for="pw">Password</label>
+    <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+<% } %>
+</main></body></html>

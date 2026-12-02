@@ -1,0 +1,32 @@
+<footer class="site-footer" id="contact">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="wordmark" href="/">Amongst the Aspens</a>
+        <p>An off-grid tiny house on our family land in Saco, Maine. Hosted by <%= site.hosts %>.</p>
+      </div>
+      <div>
+        <h3>Get in touch</h3>
+        <ul>
+          <li><a href="tel:<%= s.contact_phone.replace(/\D/g, '') %>">Call or text <%= s.contact_phone %></a></li>
+          <% if (s.contact_email) { %><li><a href="mailto:<%= s.contact_email %>"><%= s.contact_email %></a></li><% } %>
+          <li>Saco, ME 04072</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Follow along</h3>
+        <ul>
+          <li><a href="<%= site.social.instagram %>" rel="noopener">Instagram</a></li>
+          <li><a href="<%= site.social.facebook %>" rel="noopener">Facebook</a></li>
+          <li><a href="/policies">Policies &amp; house rules</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>&copy; <%= new Date().getFullYear() %> Amongst the Aspens</span>
+      <span>Website by <a href="https://getrealeasysites.com" rel="noopener">Real Easy Sites</a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

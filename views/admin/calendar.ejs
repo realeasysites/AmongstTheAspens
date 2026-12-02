@@ -1,0 +1,68 @@
+<%- include('partials/top', { title: 'Calendar' }) %>
+<%
+  const srcName = { direct: 'Website', airbnb: 'Airbnb', vrbo: 'VRBO', booking: 'Booking.com', blocked: 'Blocked' };
+  const monthName = pretty(first, { month: 'long', year: 'numeric' });
+  const lead = new Date(first + 'T00:00:00Z').getUTCDay();
+%>
+<header class="page-top">
+  <h1><%= monthName %></h1>
+  <div class="row">
+    <a class="btn btn-ghost" href="/admin/calendar?month=<%= prev %>">‹ Previous</a>
+    <a class="btn btn-ghost" href="/admin/calendar">This month</a>
+    <a class="btn btn-ghost" href="/admin/calendar?month=<%= next %>">Next ›</a>
+  </div>
+</header>
+
+<div class="legend">
+  <% Object.entries(srcName).forEach(function ([k, v]) { %><span class="src src-<%= k %>"><%= v %></span><% }) %>
+</div>
+
+<div class="month">
+  <% ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function (d) { %><div class="dow"><%= d %></div><% }) %>
+  <% for (let i = 0; i < lead; i++) { %><div class="cell empty"></div><% } %>
+  <% days.forEach(function (d) { %>
+    <div class="cell <%= d.date === today ? 'today' : '' %> <%= d.open ? '' : 'closed' %>">
+      <div class="cell-top"><span class="dnum"><%= +d.date.slice(8) %></span><% if (d.open && !d.stays.length) { %><span class="muted small"><%= money(d.price) %></span><% } %></div>
+      <% d.leave.filter(x => x.source !== 'blocked').forEach(function (x) { %><div class="evt out">↑ <%= x.title %></div><% }) %>
+      <% d.stays.forEach(function (x) { %>
+        <div class="evt src-<%= x.source %>" title="<%= srcName[x.source] || x.label %>: <%= x.title %>">
+          <% if (x.id) { %><a href="/admin/bookings/<%= x.id %>"><%= x.start === d.date ? '↓ ' : '' %><%= x.title %></a><% } else { %><%= x.start === d.date ? '↓ ' : '' %><%= x.title %><% } %>
+        </div>
+      <% }) %>
+      <% if (!d.open) { %><div class="muted small">Closed</div><% } %>
+    </div>
+  <% }) %>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Block dates</h2>
+    <p class="muted">For your own use, repairs, or family. Blocked dates close on your website and on Airbnb, VRBO and Booking.com.</p>
+    <form method="post" action="/admin/blocks" class="form">
+      <input type="hidden" name="return" value="/admin/calendar?month=<%= month %>">
+      <div class="row">
+        <label>First night <input type="date" name="checkin" required></label>
+        <label>Open again on <input type="date" name="checkout" required></label>
+      </div>
+      <label>Note (only you see this) <input name="note" maxlength="200" placeholder="Deck repair"></label>
+      <button class="btn">Block these dates</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>This month</h2>
+    <% if (!list.length) { %><p class="muted">Nothing booked yet.</p><% } %>
+    <ul class="stay-list">
+      <% list.forEach(function (x) { %>
+        <li>
+          <span class="src src-<%= x.source %>"><%= srcName[x.source] || x.label %></span>
+          <span class="who"><% if (x.id && x.source !== 'blocked') { %><a href="/admin/bookings/<%= x.id %>"><%= x.title %></a><% } else { %><%= x.title %><% } %></span>
+          <span class="when"><%= prettyRange(x.start, x.end) %></span>
+          <% if (x.source === 'blocked') { %>
+            <form method="post" action="/admin/blocks/<%= x.id %>/delete" data-confirm="Remove this block and reopen the dates?"><input type="hidden" name="return" value="/admin/calendar?month=<%= month %>"><button class="linkish">Remove</button></form>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+</div>
+<%- include('partials/bottom') %>
