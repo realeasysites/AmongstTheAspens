@@ -17,7 +17,7 @@ const router = express.Router();
 function render(res, view, data = {}) {
   res.render(`admin/${view}`, {
     money: pricing.money, pretty, prettyRange, diffDays, today: todayLocal(),
-    flash: res.locals.flash, nav: view,
+    flash: res.locals.flash, nav: view, brand: require('../content/site').brand,
     openRequests: db.prepare("SELECT COUNT(*) n FROM bookings WHERE status = 'request'").get().n,
     unreadMessages: db.prepare('SELECT COUNT(*) n FROM messages WHERE handled = 0').get().n,
     syncProblems: db.prepare("SELECT COUNT(*) n FROM feeds WHERE url != '' AND last_error IS NOT NULL").get().n,
@@ -36,14 +36,14 @@ const back = (res, url, msg, isErr = false) => res.redirect(`${url}${url.include
 
 router.get('/login', (req, res) => {
   if (auth.isAuthed(req)) return res.redirect('/admin');
-  res.render('admin/login', { ready: auth.ready(), problem: auth.problem(), error: null });
+  res.render('admin/login', { ready: auth.ready(), problem: auth.problem(), error: null, brand: require('../content/site').brand });
 });
 router.post('/login', (req, res) => {
-  if (!auth.ready()) return res.render('admin/login', { ready: false, problem: auth.problem(), error: null });
-  if (auth.tooManyAttempts(req.ip)) return res.status(429).render('admin/login', { ready: true, problem: null, error: 'Too many tries. Wait 15 minutes.' });
+  if (!auth.ready()) return res.render('admin/login', { ready: false, problem: auth.problem(), error: null, brand: require('../content/site').brand });
+  if (auth.tooManyAttempts(req.ip)) return res.status(429).render('admin/login', { brand: require('../content/site').brand, ready: true, problem: null, error: 'Too many tries. Wait 15 minutes.' });
   if (!auth.checkPassword(req.body.password)) {
     auth.noteFailure(req.ip);
-    return res.status(401).render('admin/login', { ready: true, problem: null, error: 'That password didn’t match.' });
+    return res.status(401).render('admin/login', { brand: require('../content/site').brand, ready: true, problem: null, error: 'That password didn’t match.' });
   }
   auth.login(res);
   res.redirect('/admin');
@@ -257,7 +257,7 @@ router.get('/taxes.csv', (req, res) => {
   const c = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   for (const b of stays) lines.push([b.code, c(b.name), b.checkin, b.checkout, diffDays(b.checkin, b.checkout), ((b.total_cents - b.tax_cents) / 100).toFixed(2), (b.tax_cents / 100).toFixed(2), (b.total_cents / 100).toFixed(2), (b.paid_cents / 100).toFixed(2)].join(','));
   res.setHeader('Content-Type', 'text/csv');
-  res.setHeader('Content-Disposition', `attachment; filename="aspens-direct-bookings-${year}.csv"`);
+  res.setHeader('Content-Disposition', `attachment; filename="direct-bookings-${year}.csv"`);
   res.send(lines.join('\n'));
 });
 

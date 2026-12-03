@@ -22,7 +22,7 @@
 <%- JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'LodgingBusiness',
-  name: 'Amongst the Aspens',
+  name: site.brand.name,
   description: site.description,
   url: siteUrl,
   image: siteUrl + '/img/og-image.jpg',
@@ -30,8 +30,18 @@
   priceRange: '$$',
   petsAllowed: true,
   checkinTime: '15:00', checkoutTime: '10:00',
-  address: { '@type': 'PostalAddress', addressLocality: 'Saco', addressRegion: 'ME', postalCode: '04072', addressCountry: 'US' },
+  address: { '@type': 'PostalAddress', addressLocality: site.brand.city, addressRegion: site.brand.regionCode, postalCode: site.brand.postalCode, addressCountry: site.brand.country },
   sameAs: [site.social.instagram, site.social.facebook, site.social.airbnb, site.social.vrbo],
+  amenityFeature: ['Propane fireplace', 'Fire pit', 'Full kitchen', 'Air conditioning', 'Wi-Fi', 'Washer', 'Free parking'].map(function (n) { return { '@type': 'LocationFeatureSpecification', name: n, value: true }; }),
+  numberOfRooms: 2,
+  maximumAttendeeCapacity: s.max_guests,
+}).replace(/</g, '\\u003c') %>
+</script>
+<script type="application/ld+json">
+<%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: site.faq.map(function (f) { return { '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] === '{{cancellation_policy}}' ? s.cancellation_policy : f[1] } }; }),
 }).replace(/</g, '\\u003c') %>
 </script>
 
@@ -74,6 +84,16 @@
       </div>
     </form>
     <p class="search-note">Book here and skip the Airbnb and VRBO service fees.</p>
+    <% if (weekends && weekends.length) { %>
+      <div class="weekends" aria-label="Next open weekends">
+        <span class="weekends-label">Next open weekends</span>
+        <ul>
+          <% weekends.forEach(function (w) { %>
+            <li><a href="/book?checkin=<%= w.checkin %>&checkout=<%= w.checkout %>&adults=2"><b><%= prettyRange(w.checkin, w.checkout).replace(/, \d{4}$/, '') %></b><span><%= money(w.total) %> total for 2</span></a></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
   </div>
 
   <section id="the-house" aria-labelledby="house-title">
@@ -133,7 +153,16 @@
 
   <section class="offgrid" id="off-grid" aria-labelledby="offgrid-title">
     <div class="wrap offgrid-grid">
-      <img src="<%= site.offgrid.image.sm %>" alt="<%= site.offgrid.image.alt %>" loading="lazy" decoding="async">
+      <% if (site.offgrid.video) { %>
+        <figure class="loop">
+          <video data-loop muted loop playsinline preload="none" poster="<%= site.offgrid.video.poster %>" aria-label="<%= site.offgrid.video.alt %>">
+            <source src="<%= site.offgrid.video.src %>" type="video/mp4">
+          </video>
+          <button type="button" class="loop-toggle" data-loop-toggle aria-label="Pause the fireplace video">Pause</button>
+        </figure>
+      <% } else { %>
+        <img src="<%= site.offgrid.image.sm %>" alt="<%= site.offgrid.image.alt %>" loading="lazy" decoding="async">
+      <% } %>
       <div>
         <h2 id="offgrid-title"><%= site.offgrid.heading %></h2>
         <p><%= site.offgrid.lead %></p>
@@ -182,7 +211,7 @@
             <% }) %>
             <% if (s.cleaning_fee_cents) { %><div><dt>Cleaning fee, per stay</dt><dd><%= money(s.cleaning_fee_cents) %></dd></div><% } %>
             <div><dt>Dogs, per dog per stay</dt><dd><%= money(s.pet_fee_cents) %></dd></div>
-            <div><dt>Maine lodging tax</dt><dd><%= +(s.tax_rate * 100).toFixed(2) %>%</dd></div>
+            <div><dt><%= site.brand.taxLabel[0].toUpperCase() + site.brand.taxLabel.slice(1) %></dt><dd><%= +(s.tax_rate * 100).toFixed(2) %>%</dd></div>
           </dl>
           <p class="small" style="margin-top:1rem"><%= s.min_nights %>-night minimum. <%= s.deposit_pct < 100 ? `${s.deposit_pct}% due when you book, the rest charged ${s.balance_days_before} days before arrival.` : 'Paid in full when you book.' %> <a href="/policies">Policies</a></p>
           <a class="btn btn-block" href="/book" style="margin-top:.5rem">Book your stay</a>
@@ -219,7 +248,7 @@
           <h2 id="follow-title">Follow along</h2>
           <p>Seasons in the woods, new touches to the house, and open dates as they come up. We post on <a href="<%= site.social.instagram %>" rel="noopener">Instagram</a> and <a href="<%= site.social.facebook %>" rel="noopener">Facebook</a>.</p>
         </div>
-        <div class="follow-links"><%- include('partials/social-icons') %><a class="btn btn-ghost" href="<%= site.social.instagram %>" rel="noopener">Follow @amongsttheaspens</a></div>
+        <div class="follow-links"><%- include('partials/social-icons') %><a class="btn btn-ghost" href="<%= site.social.instagram %>" rel="noopener">Follow @<%= site.brand.instagramHandle %></a></div>
       </div>
       <%- include('partials/instagram', { posts: instagram.slice(0, 3), liveCount: 6 }) %>
     </div>
@@ -241,6 +270,20 @@
     </div>
   </section>
 
+  <section class="seasons" aria-labelledby="seasons-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="seasons-title">When to come</h2>
+        <p>We’re open <%= pretty('2027-' + s.season_open, { month: 'long', day: 'numeric' }) %> to <%= pretty('2027-' + s.season_close, { month: 'long', day: 'numeric' }) %>, and every part of the season has its own pull.</p>
+      </div>
+      <div class="season-grid">
+        <% site.seasons.forEach(function (x) { %>
+          <div class="season"><h3><%= x.name %></h3><p class="season-months"><%= x.months %></p><p><%= x.body %></p></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
   <section class="hosts" aria-labelledby="hosts-title">
     <div class="wrap">
       <div>
@@ -254,7 +297,16 @@
     </div>
   </section>
 
-  <section aria-labelledby="faq-title">
+  <section aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="how-title">How your stay works</h2></div>
+      <ol class="steps-row">
+        <% site.howItWorks.forEach(function (st) { %><li><h3><%= st[0] %></h3><p><%= st[1] %></p></li><% }) %>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-title" style="padding-top:0">
     <div class="wrap">
       <div class="section-head"><h2 id="faq-title">Good to know</h2></div>
       <div class="faq">

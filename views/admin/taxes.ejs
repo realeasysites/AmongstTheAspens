@@ -8,7 +8,7 @@
     <a class="btn" href="/admin/taxes.csv?year=<%= year %>">Download CSV</a>
   </div>
 </header>
-<p class="lede">Confirmed website bookings only, grouped by check-in month. Airbnb, VRBO and Booking.com collect and send Maine’s lodging tax for their own bookings, so they aren’t included here. Check with your accountant on which month each stay should be reported in.</p>
+<p class="lede">Confirmed website bookings only, grouped by check-in month. Airbnb, VRBO and Booking.com collect and send <%= brand.taxLabel %> for their own bookings, so they aren’t included here. Check with your accountant on which month each stay should be reported in.</p>
 <section class="panel">
   <table class="tbl">
     <thead><tr><th>Month</th><th class="num">Stays</th><th class="num">Rent + fees (taxable)</th><th class="num">Lodging tax collected</th><th class="num">Total</th></tr></thead>

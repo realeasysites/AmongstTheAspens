@@ -38,7 +38,7 @@
         <div><dt><%= q.nightCount %> nights</dt><dd><%= money(q.rent - (q.discount || 0), { showCents: true }) %></dd></div>
         <% if (q.cleaning) { %><div><dt>Cleaning fee</dt><dd><%= money(q.cleaning, { showCents: true }) %></dd></div><% } %>
         <% if (q.petFee) { %><div><dt>Dog fee</dt><dd><%= money(q.petFee, { showCents: true }) %></dd></div><% } %>
-        <div><dt>Maine lodging tax</dt><dd><%= money(b.tax_cents, { showCents: true }) %></dd></div>
+        <div><dt><%= site.brand.taxLabel[0].toUpperCase() + site.brand.taxLabel.slice(1) %></dt><dd><%= money(b.tax_cents, { showCents: true }) %></dd></div>
         <div class="total"><dt>Total</dt><dd><%= money(b.total_cents, { showCents: true }) %></dd></div>
         <div><dt>Paid</dt><dd><%= money(b.paid_cents, { showCents: true }) %></dd></div>
         <% if (b.status === 'confirmed' && b.total_cents > b.paid_cents) { %>

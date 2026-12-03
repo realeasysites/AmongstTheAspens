@@ -10,6 +10,7 @@ const sync = require('../lib/sync');
 const exporter = require('../lib/export');
 const social = require('../lib/social');
 const instagram = require('../lib/instagram');
+const teaser = require('../lib/teaser');
 const mailer = require('../lib/mailer');
 const { isISODate, addDays, todayLocal, prettyRange, pretty, diffDays } = require('../lib/dates');
 
@@ -37,6 +38,7 @@ function publicSettings(s = settings.all()) {
     depositPct: s.deposit_pct, balanceDays: s.balance_days_before,
     weekday: s.base_weekday_cents, weekend: s.base_weekend_cents,
     checkin: s.checkin_time, checkout: s.checkout_time,
+    taxLabel: site.brand.taxLabel,
   };
 }
 
@@ -55,7 +57,9 @@ function viewModel(extra = {}) {
 }
 
 router.get('/', (req, res) => {
-  res.render('home', viewModel({ title: null, path: '/' }));
+  let weekends = [];
+  try { weekends = teaser.nextOpenWeekends(4); } catch (e) { console.error('[teaser]', e.message); }
+  res.render('home', viewModel({ title: null, path: '/', weekends }));
 });
 
 router.get('/book', (req, res) => {
@@ -63,6 +67,7 @@ router.get('/book', (req, res) => {
   res.render('book', viewModel({
     title: 'Book your stay',
     path: '/book',
+    metaDescription: `Check open dates and book ${site.brand.name} direct: see the full price with fees and ${site.brand.taxLabel}, pay a deposit, and skip the platform service fees.`,
     initial: {
       checkin: isISODate(q.checkin) ? q.checkin : '',
       checkout: isISODate(q.checkout) ? q.checkout : '',
@@ -75,11 +80,11 @@ router.get('/book', (req, res) => {
 });
 
 router.get('/gallery', (req, res) => {
-  res.render('gallery', viewModel({ title: 'Photos', path: '/gallery', metaDescription: `All ${site.gallery.length} photos of Amongst the Aspens, an off-grid tiny house in Saco, Maine: living room, kitchen, sleeping lofts, bathroom, and the fire pit after dark.` }));
+  res.render('gallery', viewModel({ title: 'Photos', path: '/gallery', metaDescription: `All ${site.gallery.length} photos of ${site.brand.name}, an ${site.brand.propertyType} in ${site.brand.city}, ${site.brand.region}, room by room.`, ogImage: site.gallery[0].src.replace('.webp', '-sm.webp') }));
 });
 
 router.get('/contact', (req, res) => {
-  res.render('contact', viewModel({ title: 'Contact', path: '/contact', sent: req.query.sent === '1', error: null, form: {} }));
+  res.render('contact', viewModel({ title: 'Contact', path: '/contact', sent: req.query.sent === '1', error: null, form: {}, metaDescription: `Questions about ${site.brand.name}? Message ${site.hosts} or call ${settings.get('contact_phone')}. ${site.brand.propertyType[0].toUpperCase() + site.brand.propertyType.slice(1)} in ${site.brand.city}, ${site.brand.region}.` }));
 });
 
 router.post('/contact', limit(5, 10 * 60000), (req, res) => {
@@ -104,7 +109,7 @@ router.post('/contact', limit(5, 10 * 60000), (req, res) => {
 });
 
 router.get('/policies', (req, res) => {
-  res.render('policies', viewModel({ title: 'Policies & house rules', path: '/policies' }));
+  res.render('policies', viewModel({ title: 'Policies & house rules', path: '/policies', metaDescription: `House rules, payments, cancellations and dogs at ${site.brand.name}, an ${site.brand.propertyType} in ${site.brand.city}, ${site.brand.region}.` }));
 });
 
 // ---- Booking API ----

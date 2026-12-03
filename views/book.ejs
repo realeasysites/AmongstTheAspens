@@ -30,8 +30,8 @@
 
     <aside class="summary card" id="quote-card" aria-label="Price summary">
       <img class="summary-photo" src="<%= site.hero.image.sm %>" alt="">
-      <h2>Amongst the Aspens</h2>
-      <p class="small" style="margin:0">Off-grid tiny house, Saco, Maine</p>
+      <h2><%= site.brand.name %></h2>
+      <p class="small" style="margin:0"><%= site.brand.propertyType[0].toUpperCase() + site.brand.propertyType.slice(1) %>, <%= site.brand.city %>, <%= site.brand.region %></p>
       <div id="quote" aria-live="polite">
         <p class="small" style="margin-top:1rem">Pick your dates to see the total.</p>
       </div>
@@ -55,7 +55,7 @@
   <div><b data-mb-total></b><span class="small" data-mb-sub></span></div>
   <a class="btn" href="#quote-card">Review and book</a>
 </div>
-<script>window.BOOK_INIT = <%- JSON.stringify(initial) %>; window.BOOK_MODE = <%- JSON.stringify(cfg.mode) %>;</script>
+<script>window.BOOK_INIT = <%- JSON.stringify(initial) %>; window.BOOK_MODE = <%- JSON.stringify(cfg.mode) %>; window.TAX_LABEL = <%- JSON.stringify(site.brand.taxLabel) %>;</script>
 <script src="/js/cal.js?v=1" defer></script>
 <script src="/js/book.js?v=1" defer></script>
 <%- include('partials/footer') %>

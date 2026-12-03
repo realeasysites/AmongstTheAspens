@@ -1,7 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= title %> | Amongst the Aspens</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Young+Serif&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/site.css?v=3"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= title %> | <%= site.brand.name %></title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg"><link href="<%= site.brand.fontsHref %>" rel="stylesheet"><link rel="stylesheet" href="/css/theme.css?v=4">
+<link rel="stylesheet" href="/css/site.css?v=4"></head>
 <body><main class="wrap" style="padding:18vh 0 10vh;max-width:40rem">
-<a class="wordmark" href="/">Amongst the Aspens</a>
+<a class="wordmark" href="/"><%= site.brand.name %></a>
 <h1 style="font-size:2.4rem;margin-top:2rem"><%= title %></h1>
-<p><%= locals.error ? 'Try again in a moment. If it keeps happening, call or text 207-838-0117.' : 'That page isn’t here. It may have moved when we rebuilt the site.' %></p>
+<p><%= locals.error ? 'Try again in a moment. If it keeps happening, call or text ' + site.brand.phone + '.' : 'That page isn’t here. It may have moved when we rebuilt the site.' %></p>
 <p><a class="btn" href="/">Go to the home page</a> &nbsp; <a href="/book">Check availability</a></p>
 </main></body></html>

@@ -66,7 +66,7 @@
       q.discount ? `<div class="discount"><dt>Weekly discount (${q.discountPct}%)</dt><dd>−${fmt(q.discount)}</dd></div>` : '',
       q.cleaning ? `<div><dt>Cleaning fee</dt><dd>${fmt(q.cleaning)}</dd></div>` : '',
       q.petFee ? `<div><dt>Dog fee (${q.pets})</dt><dd>${fmt(q.petFee)}</dd></div>` : '',
-      `<div><dt>Maine lodging tax (${+(q.taxRate * 100).toFixed(2)}%)</dt><dd>${fmt(q.tax)}</dd></div>`,
+      `<div><dt>${window.TAX_LABEL || 'Lodging tax'} (${+(q.taxRate * 100).toFixed(2)}%)</dt><dd>${fmt(q.tax)}</dd></div>`,
       `<div class="total"><dt>Total</dt><dd>${fmt(q.total)}</dd></div>`,
     ].join('');
     const schedule = q.payInFull

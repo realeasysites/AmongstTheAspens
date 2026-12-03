@@ -7,7 +7,7 @@
     <ul><% site.houseRules.forEach(function (r) { %><li><%= r %></li><% }) %></ul>
 
     <h2>Payments</h2>
-    <p><% if (s.deposit_pct < 100) { %><%= s.deposit_pct %>% of the total is due when you book. We charge the rest to the same card <%= s.balance_days_before %> days before check-in. If you book within <%= s.balance_days_before %> days of arrival, you pay in full when you book.<% } else { %>The full amount is due when you book.<% } %> Every price includes Maine’s <%= +(s.tax_rate * 100).toFixed(2) %>% lodging tax. Card payments are processed securely by Stripe.</p>
+    <p><% if (s.deposit_pct < 100) { %><%= s.deposit_pct %>% of the total is due when you book. We charge the rest to the same card <%= s.balance_days_before %> days before check-in. If you book within <%= s.balance_days_before %> days of arrival, you pay in full when you book.<% } else { %>The full amount is due when you book.<% } %> Every price includes the <%= +(s.tax_rate * 100).toFixed(2) %>% <%= site.brand.taxLabel %>. Card payments are processed securely by Stripe.</p>
 
     <h2>Cancellations</h2>
     <p><%= s.cancellation_policy %></p>

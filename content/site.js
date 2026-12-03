@@ -4,12 +4,36 @@
 const photo = (name, alt, extra = {}) => ({ src: `/img/${name}.webp`, sm: `/img/${name}-sm.webp`, alt, ...extra });
 
 module.exports = {
+  // ---- Brand: everything the code needs to know about this property ----
+  // (see TEMPLATE.md to reuse this site for another short-term rental)
+  brand: {
+    name: 'Amongst the Aspens',
+    shortName: 'Aspens',
+    domain: 'amongsttheaspens.com',
+    propertyType: 'off-grid tiny house',
+    city: 'Saco',
+    region: 'Maine',
+    regionCode: 'ME',
+    postalCode: '04072',
+    country: 'US',
+    timezone: 'America/New_York',
+    phone: '207-838-0117',
+    areaLine: 'Saco, Maine, 10 minutes from Old Orchard Beach',
+    mapQuery: 'Saco, ME 04072',
+    taxLabel: 'Maine lodging tax',
+    emailAccent: '#3e5a4c',
+    instagramHandle: 'amongsttheaspens',
+    fontsHref: 'https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Young+Serif&display=swap',
+    heroImageAlt: 'The Amongst the Aspens tiny house among tall trees in Saco, Maine',
+  },
+
   name: 'Amongst the Aspens',
   tagline: 'An off-grid tiny house in the Saco woods',
   description:
     'Book Amongst the Aspens direct: an off-grid tiny house on our family land in Saco, Maine. Sleeps 5, dogs welcome, fire pit under string lights, 10 minutes to Old Orchard Beach.',
   location: 'Saco, Maine',
   hosts: 'Kivvy & Carley',
+  footerBlurb: 'An off-grid tiny house on our family land in Saco, Maine.',
   social: {
     instagram: 'https://www.instagram.com/amongsttheaspens/',
     facebook: 'https://www.facebook.com/AmongstTheAspens',
@@ -139,6 +163,8 @@ module.exports = {
     heading: 'Off-grid, so here’s how it works',
     lead: 'The house isn’t connected to the power grid. Most guests never think about it, but a few have been caught off guard, so here it is up front.',
     image: photo('front-door', 'The front door of the tiny house'),
+    // Short loop made from the real fireplace photo (only the flames move). Set to null to show the photo.
+    video: { src: '/media/fireplace-loop.mp4', poster: '/media/fireplace-loop-poster.webp', alt: 'The propane fireplace with its flames flickering' },
     points: [
       { q: 'Air conditioning needs the generator', a: 'The AC only runs while the generator is on. Instructions are posted inside, and we’ll walk you through it if you call.' }, // CONFIRM wording
       { q: 'Generator fuel', a: 'The tank is full when you arrive. If you run low, fill the gas can at a nearby station, or we’ll swap in a full 5-gallon can for $25 (Venmo or cash).' },
@@ -153,6 +179,19 @@ module.exports = {
     image: photo('exterior-night', 'The tiny house at night glowing under string lights'),
     image2: photo('deck-string-lights-night', 'The deck at night under string lights'),
   },
+
+  seasons: [
+    { name: 'Spring', months: 'Mid-April to May', body: 'The woods wake up and the beaches are still quiet. Cool nights are made for the propane fireplace and the fire pit.' },
+    { name: 'Summer', months: 'June to August', body: 'Beach days at Old Orchard, rides at Funtown Splashtown, dinners in Portland, then long evenings under the string lights.' },
+    { name: 'Fall', months: 'September and October', body: 'Crisp air, changing leaves and fewer crowds. The best fire pit weather of the year, right up to closing.' },
+  ],
+
+  howItWorks: [
+    ['Book here', 'Pick your dates and pay a deposit. You get a confirmation email right away.'],
+    ['Get your arrival details', 'We send the address, parking and entry details before you arrive.'],
+    ['Let yourself in', 'Self check-in after 3 PM. Call or text us any time if you need anything.'],
+    ['Head out by 10 AM', 'Gather the towels, take out the trash, turn off the fireplace and lights, and lock up. That’s it.'],
+  ],
 
   ratings: [
     { source: 'Airbnb', score: '4.93', of: '5', note: 'Guest Favorite', url: 'https://www.airbnb.com/rooms/1251574023702961705' },

@@ -128,7 +128,7 @@
         const ym = shiftMonth(this.view, m);
         const first = ym + '-01';
         const startDow = new Date(first + 'T00:00:00Z').getUTCDay();
-        html += `<div class="cal-month"><h3>${MONTHS[+ym.slice(5) - 1]} ${ym.slice(0, 4)}</h3><div class="cal-grid" role="grid">`;
+        html += `<div class="cal-month"><h3>${MONTHS[+ym.slice(5) - 1]} ${ym.slice(0, 4)}</h3><div class="cal-grid">`;
         html += DOW.map((d) => `<div class="cal-dow" aria-hidden="true">${d}</div>`).join('');
         for (let i = 0; i < startDow; i++) html += '<div></div>';
         for (let d = first; d.slice(0, 7) === ym; d = addDays(d, 1)) {

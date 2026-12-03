@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Sign in | Aspens admin</title><link rel="icon" href="/favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/admin.css?v=1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Sign in | <%= brand.shortName %> admin</title><link rel="icon" href="/favicon.svg"><link href="<%= site.brand.fontsHref %>" rel="stylesheet"><link rel="stylesheet" href="/css/admin.css?v=1"></head>
 <body class="login-page"><main class="login card">
-<h1>Aspens admin</h1>
+<h1><%= brand.shortName %> admin</h1>
 <% if (!ready) { %>
   <p><% if (locals.problem === 'short') { %>The admin password set in Render is shorter than 8 characters. Make it at least 8.<% } else { %>No admin password is set yet.<% } %></p>
-  <p>In Render: open the <b>AmongstTheAspens</b> service → <b>Environment</b> → <b>Add environment variable</b>. Key: <code>ADMIN_PASSWORD</code>, value: a password you choose (8+ characters). Click <b>Save, rebuild, and deploy</b>, wait about 3 minutes, then reload this page.</p>
+  <p>In Render: open this website’s service → <b>Environment</b> → <b>Add environment variable</b>. Key: <code>ADMIN_PASSWORD</code>, value: a password you choose (8+ characters). Click <b>Save, rebuild, and deploy</b>, wait about 3 minutes, then reload this page.</p>
 <% } else { %>
   <% if (error) { %><div class="flash err"><%= error %></div><% } %>
   <form method="post" action="/admin/login">

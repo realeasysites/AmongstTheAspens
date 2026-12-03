@@ -32,11 +32,11 @@
   <% if (!ig.connected) { %>
     <p>Once connected, every new post shows up on your website within the hour, no copying links. Your account has to be a Professional account (Business or Creator). In the Instagram app: Settings → Account type and tools.</p>
     <ol class="steps">
-      <li>On a computer, go to <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a>, sign in with Facebook, and click <b>Create app</b>.</li>
-      <li>Name it “Amongst the Aspens website”. For the use case, pick <b>Manage messaging &amp; content on Instagram</b>, then finish creating the app.</li>
-      <li>In the app, open <b>Instagram → API setup with Instagram login</b>. Under <b>Generate access tokens</b>, click <b>Add account</b> and log in as @amongsttheaspens.</li>
-      <li>Click <b>Generate token</b> next to the account, log in again if asked, and copy the long token it shows.</li>
-      <li>Paste it below and click <b>Connect</b>. The app can stay in development mode, since it only reads your own account.</li>
+      <li>On a computer, go to <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a> and open (or create) the “<%= brand.name %> website” app, with the use case <b>Manage messaging &amp; content on Instagram</b>.</li>
+      <li>Under <b>Use cases → Customize → API setup with Unified login</b>, connect your business portfolio and create the configuration from Meta’s template. Save your website address as the redirect URL.</li>
+      <li>Under <b>Generate access tokens</b>, add @<%= brand.instagramHandle %> as an Instagram Tester, then accept the invite in the Instagram app: Settings and activity → Website permissions → Apps and websites → Tester invites.</li>
+      <li>Back in Meta, click <b>Generate token</b> next to the account. When it asks what to share, pick only your Instagram account (skip ad accounts). Copy the token.</li>
+      <li>Paste it below and click <b>Connect</b>. This kind of key doesn’t expire.</li>
     </ol>
   <% } %>
   <form method="post" action="/admin/social/connect" class="form">

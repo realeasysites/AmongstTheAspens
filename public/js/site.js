@@ -84,3 +84,25 @@ window.guestLabel = function (v) {
   }, { rootMargin: '600px 0px' });
   grids.forEach((g) => io.observe(g));
 })();
+
+/* Motion loops: play only when on screen, never for people who prefer reduced motion. */
+(function () {
+  const vids = document.querySelectorAll('video[data-loop]');
+  if (!vids.length) return;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  vids.forEach((v) => {
+    const btn = v.parentElement.querySelector('[data-loop-toggle]');
+    let userPaused = still;
+    const setLabel = () => { if (btn) { btn.textContent = v.paused ? 'Play' : 'Pause'; btn.setAttribute('aria-label', (v.paused ? 'Play' : 'Pause') + ' the video'); } };
+    if (btn) btn.addEventListener('click', () => { userPaused = !v.paused; if (v.paused) v.play().catch(() => {}); else v.pause(); setTimeout(setLabel, 50); });
+    v.addEventListener('play', setLabel); v.addEventListener('pause', setLabel);
+    if (still) { setLabel(); return; }
+    if (!('IntersectionObserver' in window)) { v.play().catch(() => {}); return; }
+    new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting && !userPaused) v.play().catch(() => {});
+        else if (!e.isIntersecting) v.pause();
+      });
+    }, { threshold: 0.25 }).observe(v);
+  });
+})();

@@ -1,36 +1,6 @@
 /* Amongst the Aspens: palette pulled from the house itself.
    olive siding, pale aspen bark, sea-glass cushions and tile, pine ceilings, string-light amber. */
-:root {
-  --ink: #23241e;
-  --ink-soft: #55584c;
-  --moss: #3e5a4c;          /* primary: buttons, links */
-  --moss-deep: #2e463a;
-  --siding: #6e735b;        /* the house's olive green */
-  --aspen: #eef0ea;         /* page background, cool like aspen bark */
-  --paper: #fbfbf8;
-  --line: #d9ddd2;
-  --seaglass: #a7cbc2;      /* selected dates, from the cushions and backsplash */
-  --seaglass-pale: #dcebe6;
-  --pine: #a8693a;          /* wood tone: prices, small accents */
-  --lamp: #f4c76a;          /* string-light amber */
-  --night: #1b211c;
-  --danger: #9b2c1f;
-
-  --serif: 'Young Serif', Georgia, 'Times New Roman', serif;
-  --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  --step--1: 0.875rem;
-  --step-0: 1.0625rem;
-  --step-1: 1.3rem;
-  --step-2: 1.7rem;
-  --step-3: 2.3rem;
-  --step-4: clamp(2.4rem, 5.2vw, 4.25rem);
-
-  --wrap: 1180px;
-  --gutter: clamp(1.1rem, 4vw, 2.5rem);
-  --radius-sm: 6px;
-  --radius: 14px;
-}
+/* Colors and fonts live in theme.css */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
@@ -266,7 +236,7 @@ section { padding-block: clamp(4rem, 9vw, 7rem); }
 .hosts { background: var(--siding); color: #f4f5ef; }
 .hosts .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 4rem; align-items: center; }
 .hosts h2 { color: #fff; }
-.hosts p { font-size: var(--step-1); line-height: 1.5; color: rgba(244, 245, 239, .9); }
+.hosts p { font-size: var(--step-1); line-height: 1.5; color: #f4f5ef; }
 .hosts .badges { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; padding: 0; list-style: none; }
 .hosts .badges li { border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; padding: .4rem .9rem; font-size: .92rem; }
 .hosts a { color: #fff; }
@@ -420,3 +390,36 @@ section { padding-block: clamp(4rem, 9vw, 7rem); }
 .ig-tile:hover img, .ig-tile:focus-visible img { transform: scale(1.04); }
 .ig-tile:hover .ig-cap, .ig-tile:focus-visible .ig-cap { opacity: 1; }
 @media (hover: none) { .ig-cap { display: none; } }
+
+/* Next open weekends */
+.weekends { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.25rem; }
+.weekends-label { font-weight: 600; font-size: .95rem; }
+.weekends ul { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.weekends a { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .85rem; line-height: 1.3; }
+.weekends a b { font-weight: 600; font-size: .95rem; }
+.weekends a span { font-size: .82rem; color: var(--pine); }
+.weekends a:hover { border-color: var(--moss); }
+
+/* When to come */
+.season-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 4vw, 3rem); }
+.season { border-top: 1px solid var(--ink); padding-top: 1.1rem; }
+.season h3 { font-size: var(--step-2); margin-bottom: .1em; }
+.season-months { color: var(--pine); font-weight: 600; margin-bottom: .6rem; }
+.season p:last-child { color: var(--ink-soft); }
+@media (max-width: 760px) { .season-grid { grid-template-columns: 1fr; } }
+
+/* How your stay works: a real sequence, so it's numbered */
+.steps-row { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1rem, 3vw, 2rem); margin: 0; padding: 0; }
+.steps-row li { counter-increment: step; background: var(--paper); border-radius: var(--radius); padding: 1.4rem 1.25rem 1.25rem; }
+.steps-row li::before { content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--seaglass-pale); color: var(--moss-deep); font-weight: 700; margin-bottom: .9rem; }
+.steps-row h3 { font-size: 1.15rem; margin-bottom: .35em; }
+.steps-row p { color: var(--ink-soft); margin: 0; font-size: .98rem; }
+@media (max-width: 960px) { .steps-row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .steps-row { grid-template-columns: 1fr; } }
+
+/* Motion loop */
+.loop { position: relative; margin: 0; border-radius: var(--radius); overflow: hidden; background: var(--line); aspect-ratio: 3 / 4; max-height: 640px; }
+.loop video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.loop-toggle { position: absolute; right: .75rem; bottom: .75rem; background: rgba(27, 33, 28, .6); color: #fff; border: 0; border-radius: 999px; padding: .4rem .85rem; font: 600 .82rem var(--sans); cursor: pointer; }
+.loop-toggle:hover { background: rgba(27, 33, 28, .85); }
+@media (max-width: 860px) { .loop { aspect-ratio: 4 / 3; } }

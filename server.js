@@ -1,4 +1,4 @@
-// Amongst the Aspens: website, direct booking engine and calendar hub.
+// Short-term rental website, direct booking engine and calendar hub (see TEMPLATE.md).
 const path = require('path');
 const express = require('express');
 const compression = require('compression');
@@ -16,6 +16,7 @@ const SYNC_MINUTES = Number(process.env.SYNC_MINUTES || 10);
 app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+app.locals.site = require('./content/site'); // brand + content available in every page, incl. errors
 app.disable('x-powered-by');
 app.use(compression());
 
@@ -90,7 +91,7 @@ async function hourlyJobs() {
 
 if (require.main === module) {
   app.listen(PORT, () => {
-    console.log(`Amongst the Aspens running on http://localhost:${PORT}`);
+    console.log(`${require('./content/site').brand.name} running on http://localhost:${PORT}`);
     setTimeout(runSync, 3000);
     setInterval(runSync, SYNC_MINUTES * 60 * 1000);
     setInterval(minuteJobs, 60 * 1000);

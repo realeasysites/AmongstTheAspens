@@ -1,0 +1,36 @@
+/* THEME: the only file to change for a new property's look.
+   Colors and fonts below are Amongst the Aspens: olive siding, pale aspen bark,
+   sea-glass cushions and tile, pine ceilings, string-light amber.
+   Keep text/background pairs at 4.5:1 contrast or better (WCAG AA).
+   Fonts: change --serif / --sans here AND brand.fontsHref in content/site.js. */
+:root {
+  --ink: #23241e;
+  --ink-soft: #55584c;
+  --moss: #3e5a4c;          /* primary: buttons, links */
+  --moss-deep: #2e463a;
+  --siding: #585d48;        /* the house’s olive green, deepened for AA contrast */
+  --aspen: #eef0ea;         /* page background, cool like aspen bark */
+  --paper: #fbfbf8;
+  --line: #d9ddd2;
+  --seaglass: #a7cbc2;      /* selected dates, from the cushions and backsplash */
+  --seaglass-pale: #dcebe6;
+  --pine: #8a5226;          /* wood tone: prices, small accents (AA contrast) */
+  --lamp: #f4c76a;          /* string-light amber */
+  --night: #1b211c;
+  --danger: #9b2c1f;
+
+  --serif: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.7rem;
+  --step-3: 2.3rem;
+  --step-4: clamp(2.4rem, 5.2vw, 4.25rem);
+
+  --wrap: 1180px;
+  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  --radius-sm: 6px;
+  --radius: 14px;
+}

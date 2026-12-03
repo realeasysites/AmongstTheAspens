@@ -2,8 +2,8 @@
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <a class="wordmark" href="/">Amongst the Aspens</a>
-        <p>An off-grid tiny house on our family land in Saco, Maine. Hosted by <%= site.hosts %>.</p>
+        <a class="wordmark" href="/"><%= site.brand.name %></a>
+        <p><%= site.footerBlurb %> Hosted by <%= site.hosts %>.</p>
         <div class="follow-links footer-social"><%- include('social-icons') %></div>
       </div>
       <div>
@@ -12,7 +12,7 @@
           <li><a href="tel:<%= s.contact_phone.replace(/\D/g, '') %>">Call or text <%= s.contact_phone %></a></li>
           <% if (s.contact_email) { %><li><a href="mailto:<%= s.contact_email %>"><%= s.contact_email %></a></li><% } %>
           <li><a href="/contact">Send us a message</a></li>
-          <li>Saco, ME 04072</li>
+          <li><%= site.brand.city %>, <%= site.brand.regionCode %> <%= site.brand.postalCode %></li>
         </ul>
       </div>
       <div>
@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="footer-base">
-      <span>&copy; <%= new Date().getFullYear() %> Amongst the Aspens</span>
+      <span>&copy; <%= new Date().getFullYear() %> <%= site.brand.name %></span>
       <span>Website by <a href="https://getrealeasysites.com" rel="noopener">Real Easy Sites</a></span>
     </div>
   </div>

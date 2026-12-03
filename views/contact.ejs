@@ -29,13 +29,13 @@
       <div class="card">
         <h2>Call or text</h2>
         <p><a class="big-link" href="tel:<%= s.contact_phone.replace(/\D/g, '') %>"><%= s.contact_phone %></a></p>
-        <p class="small">Kivvy &amp; Carley</p>
+        <p class="small"><%= site.hosts %></p>
         <div class="follow-links"><%- include('partials/social-icons') %></div>
       </div>
       <div class="card map-card">
         <h2>Where we are</h2>
-        <p class="small">Saco, Maine, 10 minutes from Old Orchard Beach. The exact address comes with your booking confirmation.</p>
-        <iframe title="Map of Saco, Maine" src="https://www.google.com/maps?q=Saco,+ME+04072&z=11&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <p class="small"><%= site.brand.areaLine %>. The exact address comes with your booking confirmation.</p>
+        <iframe title="Map of <%= site.brand.city %>, <%= site.brand.region %>" src="https://www.google.com/maps?q=<%= encodeURIComponent(site.brand.mapQuery) %>&z=11&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </aside>
   </div>
@@ -46,7 +46,7 @@
         <p>Openings, updates and photos from the woods.</p>
       </div>
       <div class="fb-frame">
-        <iframe title="Amongst the Aspens on Facebook" src="https://www.facebook.com/plugins/page.php?href=<%= encodeURIComponent(site.social.facebook) %>&tabs=timeline&width=500&height=600&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false" width="500" height="600" loading="lazy" allow="encrypted-media"></iframe>
+        <iframe title="<%= site.brand.name %> on Facebook" src="https://www.facebook.com/plugins/page.php?href=<%= encodeURIComponent(site.social.facebook) %>&tabs=timeline&width=500&height=600&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false" width="500" height="600" loading="lazy" allow="encrypted-media"></iframe>
       </div>
     </div>
   </section>
