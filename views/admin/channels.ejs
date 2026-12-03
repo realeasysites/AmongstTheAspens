@@ -4,11 +4,13 @@
     airbnb: 'Airbnb: Calendar → Availability → Connect calendars → Connect another calendar. Paste this link, name it “Website”.',
     vrbo: 'VRBO: Calendar → Import/Export → Import calendar. Paste this link, name it “Website”.',
     booking: 'Booking.com extranet: Rates & Availability → Sync calendars → Add calendar connection → Import. Paste this link.',
+    lodgify: 'Lodgify: in the property’s calendar sync settings, add an iCal import and paste this link, so direct bookings block VRBO through Lodgify.',
   };
   const importHelp = {
     airbnb: 'Airbnb: Calendar → Availability → Connect calendars → Connect to another website. Copy the link Airbnb shows.',
     vrbo: 'VRBO: Calendar → Import/Export → Export calendar. Copy the link.',
     booking: 'Booking.com extranet: Rates & Availability → Sync calendars → Export calendar. Copy the link.',
+    lodgify: 'Only while Lodgify still manages VRBO. Lodgify: the property’s calendar sync settings → iCal export. Copy the link. Clear this box after VRBO is switched off Lodgify.',
   };
 %>
 <header class="page-top">
@@ -38,9 +40,9 @@
 <section class="panel">
   <h2>Step 2: Send your calendar out</h2>
   <p class="muted">Paste these into each channel. Each link has every booked night except that channel’s own, so nothing bounces back. Direct bookings, blocked dates and the closed season all show up.</p>
-  <% ['airbnb', 'vrbo', 'booking'].forEach(function (c) { %>
+  <% ['airbnb', 'vrbo', 'booking', 'lodgify'].forEach(function (c) { %>
     <div class="feed">
-      <label for="out_<%= c %>"><b>Link for <%= { airbnb: 'Airbnb', vrbo: 'VRBO', booking: 'Booking.com' }[c] %></b></label>
+      <label for="out_<%= c %>"><b>Link for <%= { airbnb: 'Airbnb', vrbo: 'VRBO', booking: 'Booking.com', lodgify: 'Lodgify (while it manages VRBO)' }[c] %></b></label>
       <div class="copy-row"><input id="out_<%= c %>" value="<%= links[c] %>" readonly><button type="button" class="btn btn-ghost" data-copy="out_<%= c %>">Copy</button></div>
       <p class="muted small"><%= exportHelp[c] %></p>
     </div>
