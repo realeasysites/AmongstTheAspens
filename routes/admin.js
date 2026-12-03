@@ -36,14 +36,14 @@ const back = (res, url, msg, isErr = false) => res.redirect(`${url}${url.include
 
 router.get('/login', (req, res) => {
   if (auth.isAuthed(req)) return res.redirect('/admin');
-  res.render('admin/login', { ready: auth.ready(), error: null });
+  res.render('admin/login', { ready: auth.ready(), problem: auth.problem(), error: null });
 });
 router.post('/login', (req, res) => {
-  if (!auth.ready()) return res.render('admin/login', { ready: false, error: null });
-  if (auth.tooManyAttempts(req.ip)) return res.status(429).render('admin/login', { ready: true, error: 'Too many tries. Wait 15 minutes.' });
+  if (!auth.ready()) return res.render('admin/login', { ready: false, problem: auth.problem(), error: null });
+  if (auth.tooManyAttempts(req.ip)) return res.status(429).render('admin/login', { ready: true, problem: null, error: 'Too many tries. Wait 15 minutes.' });
   if (!auth.checkPassword(req.body.password)) {
     auth.noteFailure(req.ip);
-    return res.status(401).render('admin/login', { ready: true, error: 'That password didn’t match.' });
+    return res.status(401).render('admin/login', { ready: true, problem: null, error: 'That password didn’t match.' });
   }
   auth.login(res);
   res.redirect('/admin');

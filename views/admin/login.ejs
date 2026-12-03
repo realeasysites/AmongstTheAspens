@@ -2,7 +2,8 @@
 <body class="login-page"><main class="login card">
 <h1>Aspens admin</h1>
 <% if (!ready) { %>
-  <p>The admin is locked until <code>ADMIN_PASSWORD</code> (8+ characters) and <code>SESSION_SECRET</code> are set in Render’s environment settings.</p>
+  <p><% if (locals.problem === 'short') { %>The admin password set in Render is shorter than 8 characters. Make it at least 8.<% } else { %>No admin password is set yet.<% } %></p>
+  <p>In Render: open the <b>AmongstTheAspens</b> service → <b>Environment</b> → <b>Add environment variable</b>. Key: <code>ADMIN_PASSWORD</code>, value: a password you choose (8+ characters). Click <b>Save, rebuild, and deploy</b>, wait about 3 minutes, then reload this page.</p>
 <% } else { %>
   <% if (error) { %><div class="flash err"><%= error %></div><% } %>
   <form method="post" action="/admin/login">
