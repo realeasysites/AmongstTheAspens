@@ -16,11 +16,13 @@ let refreshed = 0;
 const realFetch = global.fetch;
 global.fetch = async (url, opts) => {
   const u = String(url);
-  if (!u.includes('instagram.com') && !u.includes('cdninstagram')) return realFetch(url, opts);
+  if (!u.includes('instagram.com') && !u.includes('cdninstagram') && !u.includes('graph.facebook.com')) return realFetch(url, opts);
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   if (u.includes('cdninstagram')) return new Response(Buffer.from('fakejpeg'), { status: 200 });
   if (!tokenValid) return json({ error: { message: 'Error validating access token: Session has expired', code: 190 } }, 400);
-  if (u.includes('/me/media')) {
+  if (u.includes('assigned_instagram_accounts')) return json({ data: [{ id: '1784', username: 'amongsttheaspens' }] });
+  if (u.includes('graph.facebook.com') && /\/1784\?/.test(u)) return json({ id: '1784', username: 'amongsttheaspens' });
+  if (u.includes('/me/media') || u.includes('/1784/media')) {
     return json({ data: [
       { id: '111', caption: 'Rainy days in the woods\nmore', media_type: 'IMAGE', media_url: 'https://scontent.cdninstagram.com/a.jpg', permalink: 'https://www.instagram.com/p/AAA/', timestamp: '2026-11-30T12:00:00+0000' },
       { id: '222', caption: 'Shower reel', media_type: 'VIDEO', media_url: 'https://scontent.cdninstagram.com/v.mp4', thumbnail_url: 'https://scontent.cdninstagram.com/t.jpg', permalink: 'https://www.instagram.com/reel/BBB/', timestamp: '2026-11-29T12:00:00+0000' },
@@ -90,4 +92,13 @@ test('disconnect clears the feed', async () => {
   instagram.disconnect();
   assert.equal(instagram.connected(), false);
   assert.equal(instagram.posts().length, 0);
+});
+
+test('business (Unified Login) keys read posts through graph.facebook.com', async () => {
+  const r = await instagram.connect('EAA' + 'b'.repeat(80));
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.username, 'amongsttheaspens');
+  assert.equal(instagram.posts().length, 2);
+  assert.equal((await instagram.refreshToken({ force: true })).skipped, true);
+  instagram.disconnect();
 });
