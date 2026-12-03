@@ -193,7 +193,7 @@ router.post('/rates', (req, res) => {
     balance_days_before: b.balance_days_before, min_lead_days: b.min_lead_days, booking_window_days: b.booking_window_days,
     tax_rate: Number(b.tax_pct) / 100,
     season_enabled: b.season_enabled === 'on', export_closed_season: b.export_closed_season === 'on',
-    season_open: md(b.season_open, '04-10'), season_close: md(b.season_close, '10-31'),
+    season_open: md(b.season_open, '04-05'), season_close: md(b.season_close, '10-31'),
     checkin_time: b.checkin_time, checkout_time: b.checkout_time, contact_phone: b.contact_phone,
     cancellation_policy: b.cancellation_policy, arrival_instructions: b.arrival_instructions,
   });
