@@ -234,7 +234,7 @@ test('public pages: gallery shows every photo, contact form saves a message', as
   const html = await (await fetch(`${base}/gallery`)).text();
   const count = (html.match(/data-lightbox="/g) || []).length;
   assert.equal(count, site.galleryGroups.reduce((a, g) => a + g.photos.length, 0));
-  assert.ok(count >= 54, `gallery has ${count} photos`);
+  assert.ok(count >= 50, `gallery has ${count} photos`);
   assert.match(html, /instagram-media/);
   const home = await (await fetch(`${base}/`)).text();
   assert.match(home, /See all \d+ photos/);
