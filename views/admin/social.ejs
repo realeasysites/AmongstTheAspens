@@ -1,0 +1,13 @@
+<%- include('partials/top', { title: 'Instagram' }) %>
+<header class="page-top"><h1>Instagram on your website</h1></header>
+<p class="lede">The newest 3 posts show on the home page and up to 9 on the photos page. When you post something you’re proud of, add its link at the top.</p>
+<section class="panel">
+  <form method="post" action="/admin/social" class="form">
+    <label>Post links, newest first, one per line
+      <textarea name="posts" rows="10" spellcheck="false" style="font:13px/1.5 ui-monospace,Consolas,monospace"><%= posts.join('\n') %></textarea>
+    </label>
+    <p class="muted small">To get a link: open the post in Instagram, tap ⋯ → Copy link. Reels work too.<%= custom ? '' : ' These are your latest posts as of the site build.' %></p>
+    <button class="btn">Save</button>
+  </form>
+</section>
+<%- include('partials/bottom') %>

@@ -33,46 +33,92 @@ module.exports = {
   ],
 
   intro: [
-    'Amongst the Aspens is a tiny house tucked into a clearing on our land in Saco. Pine ceilings, a gas fireplace, a real kitchen, and two sleeping lofts fit inside. Outside there’s a fire pit, a deck, a picnic table, and string lights through the trees.',
+    'Amongst the Aspens is a tiny house tucked into a clearing on our land in Saco. Pine ceilings, a propane fireplace, a real kitchen, and two sleeping lofts fit inside. Outside there’s a fire pit, a deck, a picnic table, and string lights through the trees.',
     'It runs off-grid, so it’s quiet out here. You’re still ten minutes from the beach and twenty from Portland.',
   ],
 
-  // Gallery order = the order guests see. The first five make up the photo grid on the home page.
-  gallery: [
-    photo('living-room-length', 'Living room with built-in bench seating, a patterned runner and the loft staircase'),
-    photo('kitchen-front', 'Kitchen with farmhouse sink, open shelves and a gas range'),
-    photo('main-loft-queen', 'Queen bed in the main loft under a pine ceiling'),
-    photo('gas-fireplace', 'Gas fireplace set into an arched alcove'),
-    photo('exterior-night', 'The tiny house at night with string lights glowing over the deck'),
-    photo('living-room-fireplace', 'Bench seating facing the fireplace'),
-    photo('kitchen-range-fridge', 'Gas range, full-size fridge and microwave'),
-    photo('kitchen-farmhouse-sink', 'Farmhouse sink under the kitchen window'),
-    photo('kitchen-counter-range', 'Butcher-block counter and tiled backsplash'),
-    photo('coffee-wine-corner', 'Coffee maker and wine rack in the kitchen corner'),
-    photo('kitchen-fold-down-bar', 'Window bar with stools next to the kitchen'),
-    photo('window-bar-nook', 'Window bar with a pendant light'),
-    photo('staircase-living', 'Storage staircase up to the main loft'),
-    photo('storage-stairs-fireplace', 'Staircase and fireplace seen from the front door'),
-    photo('house-from-loft', 'Looking down the length of the house from the loft'),
-    photo('main-loft-wide', 'Main loft with queen bed and windows on both sides'),
-    photo('main-loft-view', 'Main loft looking toward the stairs'),
-    photo('second-loft-bed', 'Second loft with a bed by the window'),
-    photo('second-loft-wide', 'Second loft'),
-    photo('second-loft-railing', 'Second loft with railing'),
-    photo('loft-ladder', 'Ladder and railing up to the second loft'),
-    photo('couch-fold-out-bed', 'The couch folded out into a double bed'),
-    photo('workspace-towels', 'Desk with stools and stacked towels'),
-    photo('desk-green-wall', 'Workspace against a green wall'),
-    photo('washer-desk', 'Washer beside the desk'),
-    photo('washer-under-stairs', 'Washer tucked under the stairs'),
-    photo('bathroom-slab-door', 'Live-edge sliding door into the bathroom'),
-    photo('tub-shower', 'Tub and shower with pine-tree curtain'),
-    photo('bathroom-vanity', 'Bathroom vanity and mirror'),
-    photo('bathroom-shelves', 'Wood shelves in the bathroom'),
-    photo('dutch-door-entry', 'Dutch front door and entry'),
-    photo('front-door', 'The front door from outside'),
-    photo('deck-string-lights-night', 'The deck at night under string lights'),
-    photo('exterior-fire-pit', 'The tiny house among tall trees with fire pit seating'),
+  // Photo gallery (/gallery), grouped by room. The home page grid uses `featured`.
+  galleryGroups: [
+    { id: 'living', title: 'Living room', photos: [
+      photo('living-room-length', 'Living room with built-in bench seating, a patterned runner and the loft staircase'),
+      photo('living-room-fireplace', 'Bench seating facing the propane fireplace'),
+      photo('gas-fireplace', 'Propane fireplace set into an arched alcove'),
+      photo('fireplace-mirror', 'Propane fireplace with a mirror and shelf above'),
+      photo('living-from-door', 'Living room seen from the Dutch front door'),
+      photo('couch-fold-out-bed', 'The couch folded out into a double bed'),
+      photo('staircase-living', 'Storage staircase up to the main loft'),
+      photo('storage-stairs-fireplace', 'Staircase and fireplace seen from the front door'),
+      photo('staircase-loft', 'Storage stairs climbing to the loft past a world map'),
+      photo('house-from-loft', 'Looking down the length of the house from the loft'),
+      photo('dutch-door-entry', 'Dutch front door and entry'),
+      photo('hallway-kitchen', 'Hallway from the kitchen through to the living room'),
+      photo('storage-closet', 'Closet with a vacuum and cleaning supplies'),
+    ] },
+    { id: 'kitchen', title: 'Kitchen', photos: [
+      photo('kitchen-front', 'Kitchen with farmhouse sink, open shelves and a range'),
+      photo('kitchen-wide', 'Kitchen with butcher-block counter, farmhouse sink and full-size fridge'),
+      photo('kitchen-range-fridge', 'Range, full-size fridge and microwave'),
+      photo('kitchen-farmhouse-sink', 'Farmhouse sink under the kitchen window'),
+      photo('kitchen-counter-range', 'Butcher-block counter and tiled backsplash'),
+      photo('coffee-wine-corner', 'Coffee maker and wine rack in the kitchen corner'),
+      photo('kitchen-fold-down-bar', 'Window bar with stools next to the kitchen'),
+      photo('window-bar-nook', 'Window bar with a pendant light'),
+      photo('bar-window', 'Fold-down table and stool by the window'),
+      photo('kitchen-dutch-door', 'Kitchen and Dutch door under the second loft'),
+      photo('loft-and-kitchen', 'Kitchen beneath the loft, with bench seating'),
+    ] },
+    { id: 'lofts', title: 'Sleeping lofts', photos: [
+      photo('main-loft-queen', 'Queen bed in the main loft under a pine ceiling'),
+      photo('main-loft-queen-2', 'Main loft queen bed with a window at its head'),
+      photo('main-loft-wide', 'Main loft with queen bed and windows on both sides'),
+      photo('main-loft-view', 'Main loft looking toward the stairs'),
+      photo('loft-bed-window', 'Loft bed beside built-in shelves'),
+      photo('second-loft-bed', 'Second loft with a bed by the window'),
+      photo('second-loft-wide', 'Second loft bed under the window'),
+      photo('second-loft-railing', 'Second loft with its railing'),
+      photo('loft-ladder', 'Ladder and railing up to the second loft'),
+    ] },
+    { id: 'bath', title: 'Bathroom', photos: [
+      photo('bathroom-slab-door', 'Live-edge sliding door into the bathroom'),
+      photo('bathroom-door', 'Bathroom door with a metal tree panel'),
+      photo('tub-shower', 'Tub and shower with a pine-tree curtain'),
+      photo('soaking-tub', 'Soaking tub with a handheld shower'),
+      photo('shower-curtain', 'Pine-tree shower curtain and vanity'),
+      photo('bathroom-vanity', 'Bathroom vanity and mirror'),
+      photo('bathroom-vanity-window', 'Vanity, toilet and wood shelves by the window'),
+      photo('bathroom-shelves', 'Wood shelves in the bathroom'),
+    ] },
+    { id: 'work', title: 'Workspace & laundry', photos: [
+      photo('workspace-towels', 'Desk with stools and stacked towels'),
+      photo('desk-green-wall', 'Workspace against a green wall'),
+      photo('green-hallway', 'Green accent wall with a desk and shelves'),
+      photo('washer-desk', 'Washer beside the desk'),
+      photo('washer-under-stairs', 'Washer tucked under the stairs'),
+    ] },
+    { id: 'outside', title: 'Outside & after dark', photos: [
+      photo('exterior-fire-pit', 'The tiny house among tall trees with fire pit seating'),
+      photo('front-door', 'The front door from outside'),
+      photo('exterior-night', 'The tiny house at night with string lights glowing over the deck'),
+      photo('deck-string-lights-night', 'The deck at night under string lights'),
+    ] },
+    { id: 'area', title: 'Around Saco', photos: [
+      photo('old-orchard-beach-pier', 'Old Orchard Beach pier at low tide'),
+      photo('portland-wharf-street', 'Cobblestone Wharf Street in Portland’s Old Port'),
+    ] },
+  ],
+  featured: ['living-room-length', 'kitchen-front', 'main-loft-queen', 'gas-fireplace', 'exterior-night'],
+
+  // Recent Instagram posts shown on the site (newest first). Editable in admin → Social.
+  instagramSeed: [
+    'https://www.instagram.com/p/DeVKzbZM2ip/',
+    'https://www.instagram.com/reel/DeFjjiBsz4I/',
+    'https://www.instagram.com/reel/Dd-KTrIsqez/',
+    'https://www.instagram.com/p/Dd2k95TMt4h/',
+    'https://www.instagram.com/p/DdysLKHs756/',
+    'https://www.instagram.com/p/DdxGeMPMT3T/',
+    'https://www.instagram.com/p/Dduz8HnNluU/',
+    'https://www.instagram.com/reel/Ddr92ITMW9g/',
+    'https://www.instagram.com/p/DdoADytloOO/',
   ],
 
   sleeping: [
@@ -83,7 +129,7 @@ module.exports = {
 
   amenities: [
     { group: 'Kitchen', items: ['Gas range and oven', 'Full-size fridge and freezer', 'Microwave, toaster, coffee maker', 'Dishwasher', 'Pots, pans, dishes, wine glasses', 'Coffee and cooking basics'] },
-    { group: 'Inside', items: ['Gas fireplace', 'Air conditioning (runs on the generator)', 'Ceiling fans and portable fans', 'Washing machine', 'Workspace and Wi-Fi', 'TV', 'Room-darkening shades'] },
+    { group: 'Inside', items: ['Propane fireplace', 'Air conditioning (runs on the generator)', 'Ceiling fans and portable fans', 'Washing machine', 'Workspace and Wi-Fi', 'TV', 'Room-darkening shades'] },
     { group: 'Outside', items: ['Fire pit with seating', 'Deck and outdoor dining', 'Gas grill', 'Picnic table and umbrella', 'Hammock', 'Parking right at the house'] },
     { group: 'Bath & bedding', items: ['Tub and shower', 'Bed linens and towels', 'Shampoo, conditioner, body soap', 'Hair dryer', 'Extra pillows and blankets'] },
     { group: 'Safety', items: ['Smoke and CO detectors', 'Fire extinguisher', 'First aid kit', 'Exterior cameras on the parking area and entry only'] },
@@ -96,7 +142,7 @@ module.exports = {
     points: [
       { q: 'Air conditioning needs the generator', a: 'The AC only runs while the generator is on. Instructions are posted inside, and we’ll walk you through it if you call.' }, // CONFIRM wording
       { q: 'Generator fuel', a: 'The tank is full when you arrive. If you run low, fill the gas can at a nearby station, or we’ll swap in a full 5-gallon can for $25 (Venmo or cash).' },
-      { q: 'Heat', a: 'The gas fireplace keeps the house warm on cool spring and fall nights.' }, // CONFIRM
+      { q: 'Heat', a: 'The propane fireplace keeps the house warm on cool spring and fall nights.' },
       { q: 'Lofts and steps', a: 'The lofts are up a staircase and a ladder, and the front step is tall. Kids are welcome; little ones need a hand.' },
     ],
   },
@@ -162,3 +208,9 @@ module.exports = {
     'Before you go: gather towels, take out trash and food, turn off the fireplace, stove and lights, and lock up',
   ],
 };
+
+// Flat photo list: featured photos first, then everything else in gallery order.
+const all = module.exports.galleryGroups.flatMap((g) => g.photos);
+const byName = (n) => all.find((p) => p.src === `/img/${n}.webp`);
+const featured = module.exports.featured.map(byName).filter(Boolean);
+module.exports.gallery = [...featured, ...all.filter((p) => !featured.includes(p))];

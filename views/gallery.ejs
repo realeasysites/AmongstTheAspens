@@ -1,0 +1,50 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <div class="wrap page-head gallery-head">
+    <h1>Photos</h1>
+    <p>All <%= site.gallery.length %> photos, room by room. Tap any photo to see it full size.</p>
+    <nav class="chips" aria-label="Jump to a room">
+      <% site.galleryGroups.forEach(function (g) { %><a href="#<%= g.id %>"><%= g.title %> <span><%= g.photos.length %></span></a><% }) %>
+    </nav>
+  </div>
+  <% let idx = 0; %>
+  <% site.galleryGroups.forEach(function (g) { %>
+    <section class="gallery-group" id="<%= g.id %>" aria-labelledby="h-<%= g.id %>">
+      <div class="wrap">
+        <h2 id="h-<%= g.id %>"><%= g.title %></h2>
+        <div class="photo-grid">
+          <% g.photos.forEach(function (ph) { %>
+            <button type="button" data-lightbox="<%= idx++ %>" aria-label="Open photo: <%= ph.alt %>">
+              <img src="<%= ph.sm %>" alt="<%= ph.alt %>" loading="lazy" decoding="async">
+            </button>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+  <% }) %>
+
+  <section class="follow" id="follow" aria-labelledby="follow-title">
+    <div class="wrap">
+      <div class="follow-head">
+        <div>
+          <h2 id="follow-title">More on Instagram</h2>
+          <p>New photos, seasons in the woods, and what’s open next. Follow <a href="<%= site.social.instagram %>" rel="noopener">@amongsttheaspens</a>.</p>
+        </div>
+        <div class="follow-links"><%- include('partials/social-icons') %></div>
+      </div>
+      <%- include('partials/instagram', { posts: instagram.slice(0, 9) }) %>
+    </div>
+  </section>
+
+  <section class="closer" style="padding-top:0">
+    <div class="wrap">
+      <h2>Like what you see?</h2>
+      <a class="btn" href="/book">See open dates</a>
+    </div>
+  </section>
+</main>
+<%- include('partials/lightbox') %>
+<script>window.GALLERY = <%- JSON.stringify(site.galleryGroups.flatMap(g => g.photos).map(g => ({ src: g.src, alt: g.alt }))) %>;</script>
+<script src="/js/lightbox.js?v=2" defer></script>
+<%- include('partials/footer') %>

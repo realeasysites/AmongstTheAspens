@@ -4,21 +4,24 @@
       <div>
         <a class="wordmark" href="/">Amongst the Aspens</a>
         <p>An off-grid tiny house on our family land in Saco, Maine. Hosted by <%= site.hosts %>.</p>
+        <div class="follow-links footer-social"><%- include('social-icons') %></div>
       </div>
       <div>
         <h3>Get in touch</h3>
         <ul>
           <li><a href="tel:<%= s.contact_phone.replace(/\D/g, '') %>">Call or text <%= s.contact_phone %></a></li>
           <% if (s.contact_email) { %><li><a href="mailto:<%= s.contact_email %>"><%= s.contact_email %></a></li><% } %>
+          <li><a href="/contact">Send us a message</a></li>
           <li>Saco, ME 04072</li>
         </ul>
       </div>
       <div>
-        <h3>Follow along</h3>
+        <h3>Plan your stay</h3>
         <ul>
-          <li><a href="<%= site.social.instagram %>" rel="noopener">Instagram</a></li>
-          <li><a href="<%= site.social.facebook %>" rel="noopener">Facebook</a></li>
+          <li><a href="/book">Check availability</a></li>
+          <li><a href="/gallery">All photos</a></li>
           <li><a href="/policies">Policies &amp; house rules</a></li>
+          <li><a href="<%= site.social.instagram %>" rel="noopener">Instagram</a> &amp; <a href="<%= site.social.facebook %>" rel="noopener">Facebook</a></li>
         </ul>
       </div>
     </div>

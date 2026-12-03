@@ -1,0 +1,10 @@
+<%# Instagram posts as official embeds. embed.js loads only when the section scrolls near. %>
+<div class="ig-grid" data-ig>
+  <% posts.forEach(function (u) { %>
+    <div class="ig-cell">
+      <blockquote class="instagram-media" data-instgrm-permalink="<%= u %>?utm_source=ig_embed" data-instgrm-version="14" data-instgrm-captioned>
+        <a href="<%= u %>" rel="noopener">View this post on Instagram</a>
+      </blockquote>
+    </div>
+  <% }) %>
+</div>

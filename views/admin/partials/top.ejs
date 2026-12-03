@@ -20,7 +20,9 @@
       <a href="/admin/rates" class="<%= nav === 'rates' ? 'on' : '' %>">Rates &amp; rules</a>
       <a href="/admin/channels" class="<%= nav === 'channels' ? 'on' : '' %>">Channels<% if (syncProblems) { %> <span class="badge warn">!</span><% } %></a>
       <a href="/admin/taxes" class="<%= nav === 'taxes' ? 'on' : '' %>">Lodging tax</a>
+      <a href="/admin/messages" class="<%= nav === 'messages' ? 'on' : '' %>">Messages<% if (unreadMessages) { %> <span class="badge"><%= unreadMessages %></span><% } %></a>
       <a href="/admin/reviews" class="<%= nav === 'reviews' ? 'on' : '' %>">Reviews</a>
+      <a href="/admin/social" class="<%= nav === 'social' ? 'on' : '' %>">Instagram</a>
     </nav>
     <div class="side-foot">
       <a href="/" target="_blank">View website</a>

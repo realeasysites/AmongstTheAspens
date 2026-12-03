@@ -1,0 +1,54 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="main">
+  <div class="wrap page-head">
+    <h1>Get in touch</h1>
+    <p>Questions about the house, a longer stay, or bringing the dog? Send us a note or call. We usually answer the same day.</p>
+  </div>
+  <div class="wrap contact-grid">
+    <div class="book-step">
+      <% if (sent) { %>
+        <div class="alert alert-ok"><b>Message sent.</b> We’ll get back to you by email soon. For anything urgent, call or text <a href="tel:<%= s.contact_phone.replace(/\D/g, '') %>"><%= s.contact_phone %></a>.</div>
+      <% } %>
+      <% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+      <form method="post" action="/contact">
+        <div class="field-row">
+          <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" autocomplete="name" required value="<%= form.name || '' %>"></div>
+          <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required value="<%= form.email || '' %>"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="c-phone">Phone <span class="small">(optional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" value="<%= form.phone || '' %>"></div>
+          <div class="field"><label for="c-dates">Dates you’re thinking about <span class="small">(optional)</span></label><input id="c-dates" name="dates" placeholder="Mid-July, 3 nights" value="<%= form.dates || '' %>"></div>
+        </div>
+        <div class="field"><label for="c-body">Message</label><textarea id="c-body" name="body" rows="5" required><%= form.body || '' %></textarea></div>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" type="submit">Send message</button>
+      </form>
+    </div>
+    <aside class="contact-side">
+      <div class="card">
+        <h2>Call or text</h2>
+        <p><a class="big-link" href="tel:<%= s.contact_phone.replace(/\D/g, '') %>"><%= s.contact_phone %></a></p>
+        <p class="small">Kivvy &amp; Carley</p>
+        <div class="follow-links"><%- include('partials/social-icons') %></div>
+      </div>
+      <div class="card map-card">
+        <h2>Where we are</h2>
+        <p class="small">Saco, Maine, 10 minutes from Old Orchard Beach. The exact address comes with your booking confirmation.</p>
+        <iframe title="Map of Saco, Maine" src="https://www.google.com/maps?q=Saco,+ME+04072&z=11&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </aside>
+  </div>
+  <section class="follow" aria-labelledby="fb-title" style="padding-top:2rem">
+    <div class="wrap fb-wrap">
+      <div>
+        <h2 id="fb-title">Latest on Facebook</h2>
+        <p>Openings, updates and photos from the woods.</p>
+      </div>
+      <div class="fb-frame">
+        <iframe title="Amongst the Aspens on Facebook" src="https://www.facebook.com/plugins/page.php?href=<%= encodeURIComponent(site.social.facebook) %>&tabs=timeline&width=500&height=600&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false" width="500" height="600" loading="lazy" allow="encrypted-media"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

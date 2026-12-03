@@ -8,6 +8,7 @@ const payments = require('../lib/payments');
 const sync = require('../lib/sync');
 const exporter = require('../lib/export');
 const mailer = require('../lib/mailer');
+const social = require('../lib/social');
 const { isISODate, todayLocal, addDays, prettyRange, pretty, diffDays } = require('../lib/dates');
 
 const router = express.Router();
@@ -17,6 +18,7 @@ function render(res, view, data = {}) {
     money: pricing.money, pretty, prettyRange, diffDays, today: todayLocal(),
     flash: res.locals.flash, nav: view,
     openRequests: db.prepare("SELECT COUNT(*) n FROM bookings WHERE status = 'request'").get().n,
+    unreadMessages: db.prepare('SELECT COUNT(*) n FROM messages WHERE handled = 0').get().n,
     syncProblems: db.prepare("SELECT COUNT(*) n FROM feeds WHERE url != '' AND last_error IS NOT NULL").get().n,
     ...data,
   });
@@ -275,6 +277,27 @@ router.post('/reviews/:id/toggle', (req, res) => {
 router.post('/reviews/:id/delete', (req, res) => {
   db.prepare('DELETE FROM reviews WHERE id = ?').run(Number(req.params.id));
   back(res, '/admin/reviews', 'Review removed.');
+});
+
+// ---- Messages from the contact form ----
+router.get('/messages', (req, res) => {
+  render(res, 'messages', { rows: db.prepare('SELECT * FROM messages ORDER BY handled, id DESC LIMIT 200').all() });
+});
+router.post('/messages/:id/toggle', (req, res) => {
+  db.prepare('UPDATE messages SET handled = 1 - handled WHERE id = ?').run(Number(req.params.id));
+  back(res, '/admin/messages', 'Updated.');
+});
+
+// ---- Social: Instagram posts shown on the website ----
+router.get('/social', (req, res) => {
+  render(res, 'social', { posts: social.instagramPosts(), custom: Boolean(String(settings.get('instagram_posts') || '').trim()) });
+});
+router.post('/social', (req, res) => {
+  const lines = String(req.body.posts || '').split(/\s+/).filter(Boolean);
+  const good = lines.map(social.normalize).filter(Boolean);
+  if (lines.length && !good.length) return back(res, '/admin/social', 'Those don’t look like Instagram post links. Copy them from the post’s ⋯ menu → Copy link.', true);
+  settings.set({ instagram_posts: good.join('\n') });
+  back(res, '/admin/social', `Saved ${good.length} posts. The newest 3 show on the home page, up to 9 on the photos page.`);
 });
 
 module.exports = router;

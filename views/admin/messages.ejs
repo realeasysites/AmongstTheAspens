@@ -1,0 +1,15 @@
+<%- include('partials/top', { title: 'Messages' }) %>
+<header class="page-top"><h1>Messages</h1></header>
+<p class="lede">From the contact form on your website. Each one is also emailed to you. Reply to that email to answer the guest.</p>
+<section class="panel">
+  <% if (!rows.length) { %><p class="muted">No messages yet.</p><% } %>
+  <% rows.forEach(function (m) { %>
+    <div class="review-row <%= m.handled ? 'hidden-review' : '' %>">
+      <p><b><%= m.name %></b> <span class="muted small"><%= m.created_at.slice(0, 16) %> UTC</span></p>
+      <p class="small"><a href="mailto:<%= m.email %>"><%= m.email %></a><% if (m.phone) { %> · <a href="tel:<%= m.phone %>"><%= m.phone %></a><% } %><% if (m.dates) { %> · Dates: <%= m.dates %><% } %></p>
+      <p style="white-space:pre-wrap"><%= m.body %></p>
+      <form method="post" action="/admin/messages/<%= m.id %>/toggle"><button class="linkish"><%= m.handled ? 'Mark as new' : 'Mark as answered' %></button></form>
+    </div>
+  <% }) %>
+</section>
+<%- include('partials/bottom') %>

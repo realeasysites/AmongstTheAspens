@@ -228,3 +228,25 @@ test('admin: locked without login, every page renders after login', async () => 
   assert.equal(settings.get('base_weekday_cents'), 17000);
   assert.equal(settings.get('weekly_discount_pct'), 10);
 });
+
+test('public pages: gallery shows every photo, contact form saves a message', async () => {
+  const site = require('../content/site');
+  const html = await (await fetch(`${base}/gallery`)).text();
+  const count = (html.match(/data-lightbox="/g) || []).length;
+  assert.equal(count, site.galleryGroups.reduce((a, g) => a + g.photos.length, 0));
+  assert.ok(count >= 54, `gallery has ${count} photos`);
+  assert.match(html, /instagram-media/);
+  const home = await (await fetch(`${base}/`)).text();
+  assert.match(home, /See all \d+ photos/);
+  assert.equal((home.match(/class="instagram-media"/g) || []).length, 3);
+  assert.doesNotMatch(home, /[Gg]as fireplace/);
+  for (const p of ['/contact', '/policies', '/book']) assert.equal((await fetch(base + p)).status, 200, p);
+  const bad = await fetch(`${base}/contact`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'name=&email=x&body=', redirect: 'manual' });
+  assert.equal(bad.status, 400);
+  const ok = await fetch(`${base}/contact`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'name=Sam&email=sam%40example.com&body=Is+the+loft+ok+for+a+6+year+old%3F', redirect: 'manual' });
+  assert.equal(ok.status, 302);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM messages').get().n, 1);
+  const social = require('../lib/social');
+  assert.equal(social.normalize('https://www.instagram.com/amongsttheaspens/p/DeVKzbZM2ip/?img_index=1'), 'https://www.instagram.com/p/DeVKzbZM2ip/');
+  assert.equal(social.normalize('https://example.com/x'), null);
+});

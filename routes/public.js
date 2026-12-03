@@ -8,6 +8,8 @@ const bookings = require('../lib/bookings');
 const payments = require('../lib/payments');
 const sync = require('../lib/sync');
 const exporter = require('../lib/export');
+const social = require('../lib/social');
+const mailer = require('../lib/mailer');
 const { isISODate, addDays, todayLocal, prettyRange, pretty, diffDays } = require('../lib/dates');
 
 const router = express.Router();
@@ -45,6 +47,7 @@ function viewModel(extra = {}) {
     cfg: publicSettings(s),
     reviews: db.prepare('SELECT * FROM reviews WHERE visible = 1 ORDER BY sort, id').all(),
     rateRules: db.prepare('SELECT * FROM rate_rules WHERE end_date >= ? ORDER BY start_date').all(todayLocal()),
+    instagram: social.instagramPosts(),
     ...extra,
   };
 }
@@ -67,6 +70,35 @@ router.get('/book', (req, res) => {
     },
     stripeOn: payments.enabled(),
   }));
+});
+
+router.get('/gallery', (req, res) => {
+  res.render('gallery', viewModel({ title: 'Photos', path: '/gallery', metaDescription: `All ${site.gallery.length} photos of Amongst the Aspens, an off-grid tiny house in Saco, Maine: living room, kitchen, sleeping lofts, bathroom, and the fire pit after dark.` }));
+});
+
+router.get('/contact', (req, res) => {
+  res.render('contact', viewModel({ title: 'Contact', path: '/contact', sent: req.query.sent === '1', error: null, form: {} }));
+});
+
+router.post('/contact', limit(5, 10 * 60000), (req, res) => {
+  const form = {
+    name: String(req.body.name || '').trim().slice(0, 120),
+    email: String(req.body.email || '').trim().slice(0, 200),
+    phone: String(req.body.phone || '').trim().slice(0, 40),
+    dates: String(req.body.dates || '').trim().slice(0, 120),
+    body: String(req.body.body || '').trim().slice(0, 4000),
+  };
+  if (req.body.website) return res.redirect('/contact?sent=1'); // honeypot: pretend it worked
+  if (!form.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) || !form.body) {
+    return res.status(400).render('contact', viewModel({ title: 'Contact', path: '/contact', sent: false, error: 'Add your name, a valid email and a message.', form }));
+  }
+  const info = db.prepare('INSERT INTO messages (name, email, phone, dates, body) VALUES (?, ?, ?, ?, ?)').run(form.name, form.email, form.phone, form.dates, form.body);
+  mailer.send({
+    to: process.env.NOTIFY_EMAIL, replyTo: form.email,
+    subject: `Website message from ${form.name}`, title: 'New message from the website',
+    html: `<p><b>${mailer.esc(form.name)}</b> · ${mailer.esc(form.email)}${form.phone ? ` · ${mailer.esc(form.phone)}` : ''}</p>${form.dates ? `<p>Dates: ${mailer.esc(form.dates)}</p>` : ''}<p style="white-space:pre-wrap">${mailer.esc(form.body)}</p><p>Reply to this email to answer them. <a href="${bookings.SITE_URL()}/admin/messages">All messages</a></p>`,
+  });
+  res.redirect(`/contact?sent=1&m=${info.lastInsertRowid}`);
 });
 
 router.get('/policies', (req, res) => {
@@ -204,11 +236,11 @@ router.get('/robots.txt', (req, res) => {
 });
 router.get('/sitemap.xml', (req, res) => {
   const base = bookings.SITE_URL();
-  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/book', '/policies'].map((p) => `<url><loc>${base}${p}</loc></url>`).join('')}</urlset>`);
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/gallery', '/book', '/contact', '/policies'].map((p) => `<url><loc>${base}${p}</loc></url>`).join('')}</urlset>`);
 });
 
 // Old Lodgify addresses → new pages
-const legacy = { '/en/overview': '/#the-house', '/en/gallery': '/#photos', '/en/rates': '/#rates', '/en/availability': '/book', '/en/reviews': '/#reviews', '/en/map': '/#area', '/en/what-to-do': '/#area', '/en/contact': '/#contact', '/en/social-media': '/#contact', '/en': '/' };
+const legacy = { '/en/overview': '/#the-house', '/en/gallery': '/gallery', '/en/rates': '/#rates', '/en/availability': '/book', '/en/reviews': '/#reviews', '/en/map': '/#area', '/en/what-to-do': '/#area', '/en/contact': '/contact', '/en/social-media': '/#follow', '/en': '/' };
 for (const [from, to] of Object.entries(legacy)) router.get(from, (req, res) => res.redirect(301, to));
 
 module.exports = router;

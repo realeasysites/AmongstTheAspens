@@ -93,13 +93,15 @@
 
   <section id="photos" aria-label="Photos" style="padding-top:0">
     <div class="wrap">
-      <div class="mosaic">
-        <% fiveGallery.forEach(function (g, i) { %>
-          <button type="button" data-lightbox="<%= i %>" aria-label="Open photo: <%= g.alt %>">
-            <img src="<%= i === 0 ? g.src : g.sm %>" alt="<%= g.alt %>" loading="lazy" decoding="async">
-            <% if (i === 4) { %><span class="more">See all <%= site.gallery.length %> photos</span><% } %>
-          </button>
-        <% }) %>
+      <div class="mosaic-wrap">
+        <div class="mosaic">
+          <% fiveGallery.forEach(function (g, i) { %>
+            <button type="button" data-lightbox="<%= i %>" aria-label="Open photo: <%= g.alt %>">
+              <img src="<%= i === 0 ? g.src : g.sm %>" alt="<%= g.alt %>" loading="<%= i === 0 ? 'eager' : 'lazy' %>" decoding="async">
+            </button>
+          <% }) %>
+        </div>
+        <a class="more" href="/gallery">See all <%= site.gallery.length %> photos</a>
       </div>
     </div>
   </section>
@@ -210,6 +212,19 @@
     </div>
   </section>
 
+  <section class="follow" id="follow" aria-labelledby="follow-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="follow-head">
+        <div>
+          <h2 id="follow-title">Follow along</h2>
+          <p>Seasons in the woods, new touches to the house, and open dates as they come up. We post on <a href="<%= site.social.instagram %>" rel="noopener">Instagram</a> and <a href="<%= site.social.facebook %>" rel="noopener">Facebook</a>.</p>
+        </div>
+        <div class="follow-links"><%- include('partials/social-icons') %><a class="btn btn-ghost" href="<%= site.social.instagram %>" rel="noopener">Follow @amongsttheaspens</a></div>
+      </div>
+      <%- include('partials/instagram', { posts: instagram.slice(0, 3) }) %>
+    </div>
+  </section>
+
   <section id="area" aria-labelledby="area-title" style="padding-top:0">
     <div class="wrap area-grid">
       <div>
@@ -258,16 +273,9 @@
   </section>
 </main>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo gallery" hidden>
-  <div class="lb-top"><span id="lb-count"></span><button class="lb-btn" type="button" data-lb-close aria-label="Close gallery">✕</button></div>
-  <div class="lb-stage">
-    <button class="lb-btn lb-prev" type="button" data-lb-prev aria-label="Previous photo">‹</button>
-    <img id="lb-img" alt="">
-    <button class="lb-btn lb-next" type="button" data-lb-next aria-label="Next photo">›</button>
-  </div>
-  <p class="lb-cap" id="lb-cap"></p>
-</div>
+<%- include('partials/lightbox') %>
 <script>window.GALLERY = <%- JSON.stringify(site.gallery.map(g => ({ src: g.src, alt: g.alt }))) %>;</script>
 <script src="/js/cal.js?v=1" defer></script>
-<script src="/js/home.js?v=1" defer></script>
+<script src="/js/lightbox.js?v=2" defer></script>
+<script src="/js/home.js?v=2" defer></script>
 <%- include('partials/footer') %>

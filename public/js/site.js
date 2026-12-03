@@ -64,3 +64,23 @@ window.guestLabel = function (v) {
   if (v.pets) s += `, ${v.pets} dog${v.pets === 1 ? '' : 's'}`;
   return s;
 };
+
+/* Instagram embeds: load Instagram's script only when the posts scroll near. */
+(function () {
+  const grids = document.querySelectorAll('[data-ig]');
+  if (!grids.length) return;
+  let loaded = false;
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    const s = document.createElement('script');
+    s.src = 'https://www.instagram.com/embed.js';
+    s.async = true;
+    document.body.appendChild(s);
+  }
+  if (!('IntersectionObserver' in window)) return load();
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { load(); io.disconnect(); }
+  }, { rootMargin: '600px 0px' });
+  grids.forEach((g) => io.observe(g));
+})();
