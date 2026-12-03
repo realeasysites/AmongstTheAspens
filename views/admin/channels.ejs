@@ -28,6 +28,7 @@
         <label for="url_<%= f.channel %>"><b><%= f.label %></b> calendar link</label>
         <input id="url_<%= f.channel %>" name="url_<%= f.channel %>" value="<%= f.url %>" placeholder="https://…ics" spellcheck="false">
         <p class="muted small"><%= importHelp[f.channel] %></p>
+        <% if (f.url && f.notice) { %><p class="small bad">⚠ <%= f.notice %></p><% } %>
         <% if (f.url) { %>
           <p class="small"><% if (f.last_error) { %><span class="bad">Problem: <%= f.last_error %></span><% } else if (f.last_success) { %><span class="good">Synced <%= f.last_success %> UTC</span>, <%= f.event_count %> booked or blocked ranges<% } else { %><span class="muted">Not synced yet</span><% } %></p>
         <% } %>

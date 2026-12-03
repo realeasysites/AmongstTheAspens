@@ -134,3 +134,15 @@ test('booking inside the balance window pays in full', async () => {
   assert.equal(q.payInFull, true);
   assert.equal(q.deposit, q.total);
 });
+
+test('two guests paying for the same dates at the same moment: one wins, one is told', async () => {
+  const body = (name) => JSON.stringify({ ...guest, name, pets: 0, checkin: `${Y}-09-10`, checkout: `${Y}-09-13` });
+  const [a, b] = await Promise.all([
+    fetch(`${base}/api/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body('Racer A') }),
+    fetch(`${base}/api/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body('Racer B') }),
+  ]);
+  const codes = [a.status, b.status].sort();
+  assert.deepEqual(codes, [200, 409]);
+  const loser = a.status === 409 ? await a.json() : await b.json();
+  assert.match(loser.error, /already booked/);
+});

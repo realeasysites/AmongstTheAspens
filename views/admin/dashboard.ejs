@@ -23,6 +23,9 @@
 <% failedBalances.forEach(function (b) { %>
   <div class="notice danger"><b>Balance didn’t go through:</b> <a href="/admin/bookings/<%= b.id %>"><%= b.name %>, <%= prettyRange(b.checkin, b.checkout) %></a>. The guest was emailed a payment link.</div>
 <% }) %>
+<% feeds.filter(f => f.url && f.notice).forEach(function (f) { %>
+  <div class="notice danger"><b><%= f.label %> is closing your summer:</b> <%= f.notice %> <a href="/admin/channels">Channels</a></div>
+<% }) %>
 <% feeds.filter(f => f.url && f.last_error).forEach(function (f) { %>
   <div class="notice danger"><b><%= f.label %> calendar isn’t syncing:</b> <%= f.last_error %>. <a href="/admin/channels">Check the link</a>.</div>
 <% }) %>
