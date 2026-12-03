@@ -39,6 +39,7 @@ Environment variables:
 | `SMTP_USER` / `SMTP_PASS` | Gmail address and app password used to send emails |
 | `NOTIFY_EMAIL` | where booking alerts go |
 | `MAIL_FROM` | optional, e.g. `"Amongst the Aspens" <you@gmail.com>` |
+| `INSTAGRAM_TOKEN` | optional backup; normally you paste the token in admin → Instagram |
 
 Stripe webhook: Developers → Webhooks → add endpoint `https://amongsttheaspens.com/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired`.
 
@@ -52,6 +53,7 @@ Stripe webhook: Developers → Webhooks → add endpoint `https://amongsttheaspe
 6. Switch to live Stripe keys and point the domain at Render (A record `@` → `216.24.57.1`, CNAME `www` → the onrender.com address). Then set `CANONICAL_HOST`.
 7. Update the Airbnb, VRBO and Booking.com listings so they match the site: sleeps 5, dogs allowed with a fee, and AC runs on the generator.
 8. Add your favorite reviews under **Reviews**.
+9. Connect the live Instagram feed under **Instagram** (the page walks you through making the token). New posts show on the site within the hour, and the key renews itself weekly.
 
 ## Content to confirm
 

@@ -1,4 +1,16 @@
-<%# Instagram posts as official embeds. embed.js loads only when the section scrolls near. %>
+<%# Live feed tiles when Instagram is connected; official embeds of saved links otherwise. %>
+<% const live = (locals.igLive || []).slice(0, locals.liveCount || 6); %>
+<% if (live.length) { %>
+  <div class="ig-tiles">
+    <% live.forEach(function (p) { %>
+      <a class="ig-tile" href="<%= p.permalink %>" rel="noopener" aria-label="Open on Instagram: <%= (p.caption || 'Instagram post').split('\n')[0].slice(0, 90) %>">
+        <img src="/ig/<%= p.image_file %>" alt="<%= (p.caption || 'Instagram post from Amongst the Aspens').split('\n')[0].slice(0, 120) %>" loading="lazy" decoding="async">
+        <% if (p.media_type === 'VIDEO') { %><span class="ig-badge" aria-hidden="true">▶</span><% } else if (p.media_type === 'CAROUSEL_ALBUM') { %><span class="ig-badge" aria-hidden="true">❐</span><% } %>
+        <% if (p.caption) { %><span class="ig-cap"><%= p.caption.split('\n')[0].slice(0, 110) %><%= p.caption.split('\n')[0].length > 110 ? '…' : '' %></span><% } %>
+      </a>
+    <% }) %>
+  </div>
+<% } else { %>
 <div class="ig-grid" data-ig>
   <% posts.forEach(function (u) { %>
     <div class="ig-cell">
@@ -8,3 +20,4 @@
     </div>
   <% }) %>
 </div>
+<% } %>

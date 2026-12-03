@@ -9,6 +9,7 @@ const payments = require('../lib/payments');
 const sync = require('../lib/sync');
 const exporter = require('../lib/export');
 const social = require('../lib/social');
+const instagram = require('../lib/instagram');
 const mailer = require('../lib/mailer');
 const { isISODate, addDays, todayLocal, prettyRange, pretty, diffDays } = require('../lib/dates');
 
@@ -48,6 +49,7 @@ function viewModel(extra = {}) {
     reviews: db.prepare('SELECT * FROM reviews WHERE visible = 1 ORDER BY sort, id').all(),
     rateRules: db.prepare('SELECT * FROM rate_rules WHERE end_date >= ? ORDER BY start_date').all(todayLocal()),
     instagram: social.instagramPosts(),
+    igLive: instagram.posts(),
     ...extra,
   };
 }

@@ -408,3 +408,15 @@ section { padding-block: clamp(4rem, 9vw, 7rem); }
 .fb-frame { background: var(--paper); border-radius: var(--radius); overflow: hidden; }
 .fb-frame iframe { display: block; width: 100%; max-width: 500px; height: 600px; border: 0; }
 @media (max-width: 860px) { .contact-grid, .fb-wrap { grid-template-columns: 1fr; } }
+
+/* Live Instagram tiles */
+.ig-tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; }
+@media (max-width: 960px) { .ig-tiles { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .ig-tiles { grid-template-columns: repeat(2, 1fr); } }
+.ig-tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-sm); background: var(--line); color: #fff; text-decoration: none; }
+.ig-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.ig-badge { position: absolute; top: .55rem; right: .6rem; font-size: .9rem; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.ig-cap { position: absolute; inset: auto 0 0 0; padding: 2.5rem .8rem .7rem; font-size: .85rem; line-height: 1.35; background: linear-gradient(transparent, rgba(20, 24, 18, .78)); opacity: 0; transition: opacity .2s; }
+.ig-tile:hover img, .ig-tile:focus-visible img { transform: scale(1.04); }
+.ig-tile:hover .ig-cap, .ig-tile:focus-visible .ig-cap { opacity: 1; }
+@media (hover: none) { .ig-cap { display: none; } }

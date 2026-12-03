@@ -124,3 +124,7 @@ details.more summary { cursor: pointer; color: var(--moss); }
   .cell .muted.small { display: none; }
   .stay-list li { grid-template-columns: auto 1fr; }
 }
+.steps { padding-left: 1.2rem; max-width: 70ch; }
+.steps li { margin-bottom: .5rem; }
+.ig-admin-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; margin-top: 1rem; max-width: 600px; }
+.ig-admin-strip img { aspect-ratio: 1; object-fit: cover; width: 100%; border-radius: 6px; }

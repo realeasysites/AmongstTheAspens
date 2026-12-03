@@ -9,6 +9,7 @@ const sync = require('../lib/sync');
 const exporter = require('../lib/export');
 const mailer = require('../lib/mailer');
 const social = require('../lib/social');
+const instagram = require('../lib/instagram');
 const { isISODate, todayLocal, addDays, prettyRange, pretty, diffDays } = require('../lib/dates');
 
 const router = express.Router();
@@ -290,7 +291,21 @@ router.post('/messages/:id/toggle', (req, res) => {
 
 // ---- Social: Instagram posts shown on the website ----
 router.get('/social', (req, res) => {
-  render(res, 'social', { posts: social.instagramPosts(), custom: Boolean(String(settings.get('instagram_posts') || '').trim()) });
+  render(res, 'social', { posts: social.instagramPosts(), custom: Boolean(String(settings.get('instagram_posts') || '').trim()), ig: instagram.status(), live: instagram.posts() });
+});
+router.post('/social/connect', async (req, res) => {
+  const r = await instagram.connect(req.body.token);
+  if (r.error) return back(res, '/admin/social', r.error, true);
+  if (r.ok === false) return back(res, '/admin/social', `Connected, but the first sync failed: ${r.error}`, true);
+  back(res, '/admin/social', `Connected to @${r.username}. Your ${r.count} newest posts are on the website now and will update every hour.`);
+});
+router.post('/social/sync', async (req, res) => {
+  const r = await instagram.sync();
+  back(res, '/admin/social', r.ok ? `Synced ${r.count} posts.` : `Sync failed: ${r.error}`, !r.ok);
+});
+router.post('/social/disconnect', (req, res) => {
+  instagram.disconnect();
+  back(res, '/admin/social', 'Live feed disconnected. The site shows the post links below instead.');
 });
 router.post('/social', (req, res) => {
   const lines = String(req.body.posts || '').split(/\s+/).filter(Boolean);

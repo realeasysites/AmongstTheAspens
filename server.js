@@ -7,6 +7,7 @@ const { db } = require('./lib/db');
 const sync = require('./lib/sync');
 const bookings = require('./lib/bookings');
 const payments = require('./lib/payments');
+const instagram = require('./lib/instagram');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -55,6 +56,9 @@ app.use(express.static(path.join(__dirname, 'public'), {
   },
 }));
 
+// Saved Instagram images (see lib/instagram.js)
+app.use('/ig', express.static(instagram.IMG_DIR, { maxAge: '1d' }));
+
 app.get('/healthz', (req, res) => {
   db.prepare('SELECT 1').get();
   res.json({ ok: true });
@@ -81,6 +85,7 @@ function minuteJobs() {
 }
 async function hourlyJobs() {
   try { await payments.chargeDueBalances(); } catch (e) { console.error('[balance]', e.message); }
+  try { await instagram.refreshToken(); await instagram.sync(); } catch (e) { console.error('[instagram]', e.message); }
 }
 
 if (require.main === module) {
