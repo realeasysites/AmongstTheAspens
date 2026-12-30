@@ -16,6 +16,7 @@ delete process.env.SMTP_USER;
 
 const app = require('../server');
 const { db } = require('../lib/db');
+require('../lib/settings').set({ base_weekday_cents: 16500, base_weekend_cents: 26000 }); // fixed prices so the arithmetic below stays readable
 const settings = require('../lib/settings');
 const sync = require('../lib/sync');
 const exporter = require('../lib/export');

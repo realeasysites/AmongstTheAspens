@@ -196,6 +196,8 @@ router.post('/rates', (req, res) => {
     season_open: md(b.season_open, '04-05'), season_close: md(b.season_close, '10-31'),
     checkin_time: b.checkin_time, checkout_time: b.checkout_time, contact_phone: b.contact_phone,
     cancellation_policy: b.cancellation_policy, arrival_instructions: b.arrival_instructions,
+    ...(b.arrival_details === undefined ? {} : { arrival_details: b.arrival_details }),
+    ...(b.arrival_days_before === undefined ? {} : { arrival_days_before: Math.min(14, Math.max(0, Number(b.arrival_days_before) || 0)) }),
   });
   back(res, '/admin/rates', 'Saved. The website uses the new settings right away.');
 });

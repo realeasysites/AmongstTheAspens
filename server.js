@@ -7,6 +7,8 @@ const { db } = require('./lib/db');
 const sync = require('./lib/sync');
 const bookings = require('./lib/bookings');
 const payments = require('./lib/payments');
+const arrivals = require('./lib/arrivals');
+require('./lib/upgrades').run();
 const instagram = require('./lib/instagram');
 
 const app = express();
@@ -86,6 +88,7 @@ function minuteJobs() {
 }
 async function hourlyJobs() {
   try { await payments.chargeDueBalances(); } catch (e) { console.error('[balance]', e.message); }
+  try { await arrivals.sendDue(); } catch (e) { console.error('[arrival]', e.message); }
   try { await instagram.refreshToken(); await instagram.sync(); } catch (e) { console.error('[instagram]', e.message); }
 }
 

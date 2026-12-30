@@ -60,7 +60,9 @@
     <h2>Guest messages</h2>
     <label>Phone shown on the site <input name="contact_phone" value="<%= s.contact_phone %>"></label>
     <label>Arrival note in the confirmation email <textarea name="arrival_instructions" rows="3"><%= s.arrival_instructions %></textarea></label>
-    <p class="muted small">Keep the door code out of this if you change it often. You can text it before arrival.</p>
+    <label>Arrival details, emailed to paid guests before check-in (address, directions, parking, door code) <textarea name="arrival_details" rows="6"><%= s.arrival_details %></textarea></label>
+    <p class="muted small">Never shown on the website. While this is blank, you get an email reminder to send the details yourself.</p>
+    <div class="row"><label>Send them this many days before arrival <input name="arrival_days_before" type="number" min="0" max="14" value="<%= s.arrival_days_before %>"></label></div>
   </section>
 
   <div class="sticky-save"><button class="btn">Save changes</button></div>
